@@ -451,9 +451,59 @@ const About = () => {
       </section>
 
       {/* =============================== */}
-      {/* OUR MISSION SECTION (NEW) */}
+      {/* OUR VISION SECTION (FIRST) */}
       {/* =============================== */}
       <section className="w-full py-20 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="max-w-4xl mx-auto text-center">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeUp}
+            >
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <span className="w-10 h-0.5 bg-[#03A58D]"></span>
+                <span className="text-xs font-bold tracking-[0.25em] text-[#46127B] uppercase">
+                  Our Vision
+                </span>
+                <span className="w-10 h-0.5 bg-[#03A58D]"></span>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeUp}
+              transition={{ delay: 0.1 }}
+              className="relative"
+            >
+              <Quote className="w-12 h-12 text-[#03A58D]/20 mx-auto mb-6" />
+              <p className="text-xl sm:text-2xl md:text-3xl font-semibold text-[#46127B] leading-relaxed italic max-w-3xl mx-auto">
+                "To emerge as a global leader in the manufacturing sector
+                through excellence, precision, and continuous innovation. We are
+                fully committed to manufacturing high-quality forge and fitting
+                products that strengthen every customer's trust and set a new
+                benchmark of reliability in the industry."
+              </p>
+              <div className="mt-8">
+                <p className="text-sm font-bold text-[#46127B]">
+                  — Jayesh Bishnoi
+                </p>
+                <p className="text-xs text-slate-500">
+                  Managing Director, Sunlight Forge & Fitting Pvt. Ltd.
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* =============================== */}
+      {/* OUR MISSION SECTION (SECOND) */}
+      {/* =============================== */}
+      <section className="w-full py-20 bg-white">
         <div className="max-w-7xl mx-auto px-6">
           <div className="max-w-4xl mx-auto text-center">
             <motion.div
@@ -504,7 +554,7 @@ const About = () => {
       {/* =============================== */}
       {/* OUR VALUES */}
       {/* =============================== */}
-      <section className="w-full py-20 bg-white">
+      <section className="w-full py-20 bg-slate-50">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-3 mb-4">
