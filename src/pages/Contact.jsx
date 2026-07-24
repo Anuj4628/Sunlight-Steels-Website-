@@ -438,7 +438,7 @@ const Contact = () => {
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 text-gray-600 hover:text-[#03A58D] transition-colors"
                   >
-                    <Globe2 size={20} /> sunlightmetal.in
+                    <Globe2 size={20} /> www.sunlightforgefitting.com
                   </a>
                 </div>
               </div>
@@ -761,15 +761,18 @@ const Contact = () => {
               Our Presence
             </h3>
           </motion.div>
-          <div className="flex flex-wrap justify-center gap-4">
+
+          {/* FIXED: scrollable container + responsive padding */}
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4">
             {branches.map((branch, index) => (
               <motion.div
                 key={index}
                 variants={fadeUp}
                 transition={{ delay: index * 0.08 }}
+                className="flex-shrink-0"
               >
                 <span
-                  className={`px-8 py-3 rounded-full border-2 ${
+                  className={`inline-block px-4 sm:px-5 md:px-8 py-2.5 sm:py-3 rounded-full border-2 text-xs sm:text-sm whitespace-nowrap ${
                     index === 0
                       ? "border-[#03A58D] bg-[#03A58D]/5 text-[#46127B] font-bold"
                       : "border border-gray-200 bg-[#f7f9fb] text-gray-600 hover:border-[#03A58D]"

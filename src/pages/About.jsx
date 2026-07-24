@@ -31,6 +31,7 @@ import {
   Lightbulb,
   Eye,
   Heart,
+  Quote,
 } from "lucide-react";
 import { motion, useInView } from "framer-motion";
 import { Helmet } from "react-helmet-async";
@@ -450,9 +451,60 @@ const About = () => {
       </section>
 
       {/* =============================== */}
-      {/* OUR VALUES */}
+      {/* OUR MISSION SECTION (NEW) */}
       {/* =============================== */}
       <section className="w-full py-20 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="max-w-4xl mx-auto text-center">
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeUp}
+            >
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <span className="w-10 h-0.5 bg-[#03A58D]"></span>
+                <span className="text-xs font-bold tracking-[0.25em] text-[#46127B] uppercase">
+                  Our Mission
+                </span>
+                <span className="w-10 h-0.5 bg-[#03A58D]"></span>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeUp}
+              transition={{ delay: 0.1 }}
+              className="relative"
+            >
+              <Quote className="w-12 h-12 text-[#03A58D]/20 mx-auto mb-6" />
+              <p className="text-xl sm:text-2xl md:text-3xl font-semibold text-[#46127B] leading-relaxed italic max-w-3xl mx-auto">
+                "Our mission is to manufacture the highest standard of forge and
+                fitting products through cutting-edge technology, superior
+                craftsmanship, and rigorous quality standards. We are committed
+                to delivering excellence in the industry through continuous
+                innovation and by building strong, long-lasting relationships
+                with our clients."
+              </p>
+              <div className="mt-8">
+                <p className="text-sm font-bold text-[#46127B]">
+                  — Santosh Bishnoi
+                </p>
+                <p className="text-xs text-slate-500">
+                  Director, Sunlight Forge & Fitting Pvt. Ltd.
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* =============================== */}
+      {/* OUR VALUES */}
+      {/* =============================== */}
+      <section className="w-full py-20 bg-white">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-12">
             <div className="flex items-center justify-center gap-3 mb-4">
