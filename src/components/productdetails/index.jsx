@@ -102,7 +102,7 @@ import NickelAlloy201RoundBarsPage from "./NickelAlloy201RoundBarsPage";
 
 // Monel
 import Monel400RoundBarsPage from "./Monel400RoundBarsPage";
-import MonelK500RoundbarsPage from "./MonelK500RoundbarsPage";
+import MonelK500RoundBarsPage from "./Monel400RoundBarsPage";
 
 // Inconel
 import Inconel600RoundBarsPage from "./Inconel600RoundBarsPage";
@@ -385,7 +385,7 @@ const productDetailsMap = {
   "nickel-alloy-200-roundbars": NickelAlloy200RoundBarsPage,
   "nickel-alloy-201-roundbars": NickelAlloy201RoundBarsPage,
   "monel-400-roundbars": Monel400RoundBarsPage,
-  "monel-k500-roundbars": MonelK500RoundbarsPage,
+  "monel-k500-roundbars": MonelK500RoundBarsPage,
   "inconel-600-roundbars": Inconel600RoundBarsPage,
   "inconel-601-roundbars": Inconel601RoundBarsPage,
   "inconel-625-roundbars": Inconel625RoundBarsPage,
