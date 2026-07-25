@@ -440,7 +440,7 @@ const About = () => {
                       Certified Excellence
                     </p>
                     <p className="text-sm font-bold text-[#46127B]">
-                      ISO 9001:2015
+                      ISO 9001:2015 <br /> Your Success, Our Pride.
                     </p>
                   </div>
                 </div>
