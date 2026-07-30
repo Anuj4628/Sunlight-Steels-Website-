@@ -1,43 +1,79 @@
 // src/components/layout/Header.jsx
-
 import React, { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { FaFacebook } from "react-icons/fa6";
-import { RiInstagramFill } from "react-icons/ri";
-import { FaYoutube } from "react-icons/fa6";
+import { FaFacebookF, FaInstagram, FaYoutube } from "react-icons/fa6";
 import {
   Phone,
   Menu,
   X,
   Mail,
   ChevronDown,
-  ChevronRight,
   ArrowRight,
   Box,
-  Activity,
-  GitCommitHorizontal,
-  CircleDot,
   Layers,
+  CircleDot,
+  GitCommitHorizontal,
+  Activity,
   Hexagon,
-  Nut,
   Zap,
+  Nut,
+  ShieldCheck,
+  Award,
+  Sun,
+  Moon,
 } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
 
 import logo from "../../assets/logo/logo.webp";
 import products from "../../data/products";
 
-/* ───────────────── Logo ───────────────── */
+/* ───────────────── Theme Toggle Component ───────────────── */
+const ThemeToggle = () => {
+  const { theme, toggleTheme } = useTheme();
+
+  return (
+    <button
+      onClick={toggleTheme}
+      className="relative p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-white hover:bg-white/10 hover:border-[#D97706]/40 transition-all duration-300 shadow-md group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+    >
+      <div className="relative w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center overflow-hidden">
+        <Sun
+          size={18}
+          className={`text-[#D97706] transition-all duration-500 transform ${
+            theme === "light"
+              ? "rotate-0 scale-100 opacity-100"
+              : "rotate-90 scale-0 opacity-0 absolute"
+          }`}
+        />
+        <Moon
+          size={18}
+          className={`text-slate-300 group-hover:text-[#F59E0B] transition-all duration-500 transform ${
+            theme === "dark"
+              ? "rotate-0 scale-100 opacity-100"
+              : "-rotate-90 scale-0 opacity-0 absolute"
+          }`}
+        />
+      </div>
+    </button>
+  );
+};
+
+/* ───────────────── Logo Component ───────────────── */
 const Logo = () => (
   <Link
     to="/"
-    className="flex items-center flex-shrink-0"
+    className="flex items-center gap-3 group focus:outline-none"
     aria-label="Sunlight Forge & Fitting Pvt. Ltd."
   >
-    <img
-      src={logo}
-      alt="Sunlight Forge & Fitting Pvt. Ltd."
-      className="h-10 xs:h-11 sm:h-12 md:h-14 lg:h-16 xl:h-20"
-    />
+    <div className="relative p-1 rounded-xl bg-white/5 border border-white/10 group-hover:border-[#D97706]/50 transition-all duration-300 shadow-lg">
+      <img
+        src={logo}
+        alt="Sunlight Forge & Fitting"
+        className="h-10 xs:h-11 sm:h-12 md:h-14 lg:h-16 w-auto object-contain"
+      />
+    </div>
   </Link>
 );
 
@@ -56,10 +92,10 @@ const productIcons = {
   "Sheets & Plates": <Layers size={18} />,
   "Flanges & Fittings": <CircleDot size={18} />,
   "Rods & Bars": <GitCommitHorizontal size={18} />,
-  Coils: <Activity size={18} />,
-  Strips: <Hexagon size={18} />,
+  "Coils": <Activity size={18} />,
+  "Strips": <Hexagon size={18} />,
   "Buttweld Fittings": <Zap size={18} />,
-  Fasteners: <Nut size={18} />,
+  "Fasteners": <Nut size={18} />,
 };
 
 const Header = () => {
@@ -67,7 +103,7 @@ const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  // Desktop State
+  // Desktop Mega Menu State
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const hoverTimeoutRef = useRef(null);
@@ -77,31 +113,11 @@ const Header = () => {
 
   // Handle scroll effect
   useEffect(() => {
-    let ticking = false;
     const handleScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        setScrolled((prev) => {
-          const y = window.scrollY;
-          return prev ? y > 8 : y > 40;
-        });
-        ticking = false;
-      });
+      setScrolled(window.scrollY > 20);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Close menus on route change
@@ -111,7 +127,7 @@ const Header = () => {
     setMobileProductsOpen(false);
   }, [location]);
 
-  // Desktop Hover Logic
+  // Desktop Hover Handlers
   const handleMouseEnter = () => {
     if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
     setIsDropdownOpen(true);
@@ -123,367 +139,291 @@ const Header = () => {
     }, 150);
   };
 
-  // Desktop Link Classes
-  const desktopNavClass = ({ isActive }) =>
-    `relative font-semibold text-sm lg:text-base transition-all duration-300 py-1
-     after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:bg-[#46127B]
-     after:transition-all after:duration-300
-     ${
-       isActive
-         ? "text-[#46127B] after:w-full"
-         : "text-gray-700 hover:text-[#46127B] after:w-0 hover:after:w-full"
-     }`;
-
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-[999] transition-all duration-300 ${
-        scrolled ? "bg-white shadow-lg" : "bg-white/95 backdrop-blur-md"
-      }`}
-    >
-      {/* =============================== */}
-      {/* TOP BAR - Fully Responsive */}
-      {/* =============================== */}
-      <div className="border-b border-[#03A58D]/20 bg-gradient-to-r from-[#46127B] via-[#46127B]/90 to-[#03A58D]/80">
-        <div className="w-full px-3 sm:px-4 md:px-6 lg:px-8 py-1.5 sm:py-2 md:py-2.5">
-          {/* ─── MOBILE TOP BAR ─── */}
-          <div className="flex md:hidden flex-col items-center gap-0.5">
-            <div className="flex items-center justify-center gap-2 xs:gap-3 flex-wrap">
-              <a
-                href="tel:+919636901159"
-                className="flex items-center gap-1 text-white/90 hover:text-white transition-colors text-[10px] xs:text-[11px] font-medium"
-              >
-                <Phone size={12} className="text-[#03A58D] flex-shrink-0" />
-                +91 96369 01159
-              </a>
-              <span className="text-white/30 text-[10px]">|</span>
-              <a
-                href="tel:+919833286629"
-                className="flex items-center gap-1 text-white/90 hover:text-white transition-colors text-[10px] xs:text-[11px] font-medium"
-              >
-                <Phone size={12} className="text-[#03A58D] flex-shrink-0" />
-                +91 98332 86629
-              </a>
-            </div>
+    <header className="fixed top-0 left-0 right-0 z-[999] transition-all duration-500 font-sans">
+      {/* Top Bar - Enterprise Contact & Credentials */}
+      <div className="bg-[#080B10] border-b border-white/10 text-slate-300 text-xs py-2 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          {/* Contact Details */}
+          <div className="flex items-center gap-4 sm:gap-6 flex-wrap justify-center sm:justify-start">
+            <a
+              href="tel:+919636901159"
+              className="flex items-center gap-2 hover:text-[#D97706] transition-colors font-medium text-[11px] sm:text-xs"
+            >
+              <Phone size={13} className="text-[#D97706]" />
+              <span>+91 96369 01159</span>
+            </a>
+            <span className="text-white/20 hidden sm:inline">|</span>
+            <a
+              href="tel:+919833286629"
+              className="hidden sm:flex items-center gap-2 hover:text-[#D97706] transition-colors font-medium text-xs"
+            >
+              <Phone size={13} className="text-[#D97706]" />
+              <span>+91 98332 86629</span>
+            </a>
+            <span className="text-white/20 hidden md:inline">|</span>
             <a
               href="mailto:sunlight.barmer@gmail.com"
-              className="flex items-center gap-1 text-white/80 hover:text-white transition-colors text-[9px] xs:text-[10px] font-medium"
+              className="flex items-center gap-2 hover:text-[#D97706] transition-colors font-medium text-[11px] sm:text-xs"
             >
-              <Mail size={12} className="text-[#03A58D] flex-shrink-0" />
-              sunlight.barmer@gmail.com
+              <Mail size={13} className="text-[#D97706]" />
+              <span>sunlight.barmer@gmail.com</span>
             </a>
           </div>
 
-          {/* ─── TABLET & DESKTOP TOP BAR ─── */}
-          <div className="hidden md:flex items-center justify-between w-full">
-            <div className="flex items-center gap-3 lg:gap-4 flex-wrap">
-              <a
-                href="tel:+919636901159"
-                className="flex items-center gap-1.5 text-white/90 hover:text-white transition-colors text-xs lg:text-sm font-medium"
-              >
-                <Phone
-                  size={14}
-                  className="lg:size-[15px] text-[#03A58D] flex-shrink-0"
-                />
-                +91 96369 01159
-              </a>
-              <span className="text-white/30">|</span>
-              <a
-                href="tel:+919833286629"
-                className="flex items-center gap-1.5 text-white/90 hover:text-white transition-colors text-xs lg:text-sm font-medium"
-              >
-                <Phone
-                  size={14}
-                  className="lg:size-[15px] text-[#03A58D] flex-shrink-0"
-                />
-                +91 98332 86629
-              </a>
-              <span className="text-white/30 hidden xl:inline">|</span>
-              <a
-                href="mailto:sunlight.barmer@gmail.com"
-                className="hidden xl:flex items-center gap-1.5 text-white/90 hover:text-white transition-colors text-xs lg:text-sm font-medium"
-              >
-                <Mail
-                  size={14}
-                  className="lg:size-[15px] text-[#03A58D] flex-shrink-0"
-                />
-                sunlight.barmer@gmail.com
-              </a>
+          {/* Right side: ISO Certification Pill & Social Icons */}
+          <div className="flex items-center gap-4 sm:gap-6">
+            <div className="hidden lg:flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] uppercase font-bold tracking-wider text-[#F59E0B]">
+              <ShieldCheck size={12} className="text-[#D97706]" />
+              <span>ISO 9001:2015 Certified</span>
             </div>
 
-            <div className="flex items-center gap-2 lg:gap-3">
+            <div className="flex items-center gap-3">
               <a
                 href="https://www.facebook.com/sunlightforge"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex h-7 w-7 lg:h-8 lg:w-8 items-center justify-center rounded-full transition-all duration-300 hover:scale-110 hover:bg-gradient-to-br hover:from-[#1877F2] hover:via-[#166FE5] hover:to-[#0D5BD7]"
+                className="w-6 h-6 rounded-full bg-white/5 hover:bg-[#D97706] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all duration-300"
                 aria-label="Facebook"
               >
-                <FaFacebook
-                  size={14}
-                  className="lg:size-[16px] text-white/80 group-hover:text-white transition-colors duration-300"
-                />
+                <FaFacebookF size={11} />
               </a>
               <a
                 href="https://www.instagram.com/sunlightforge"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex h-7 w-7 lg:h-8 lg:w-8 items-center justify-center rounded-full transition-all duration-300 hover:scale-110 hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF]"
+                className="w-6 h-6 rounded-full bg-white/5 hover:bg-[#EA580C] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all duration-300"
                 aria-label="Instagram"
               >
-                <RiInstagramFill
-                  size={14}
-                  className="lg:size-[16px] text-white/80 group-hover:text-white transition-colors duration-300"
-                />
+                <FaInstagram size={12} />
               </a>
               <a
                 href="https://www.youtube.com/sunlightforge"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex h-7 w-7 lg:h-8 lg:w-8 items-center justify-center rounded-full transition-all duration-300 hover:scale-110 hover:bg-gradient-to-tr hover:from-[#f54646] hover:via-[#c81d1d]"
+                className="w-6 h-6 rounded-full bg-white/5 hover:bg-red-600 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all duration-300"
                 aria-label="YouTube"
               >
-                <FaYoutube
-                  size={14}
-                  className="lg:size-[16px] text-white/80 group-hover:text-white transition-colors duration-300"
-                />
+                <FaYoutube size={12} />
               </a>
             </div>
           </div>
         </div>
       </div>
 
-      {/* =============================== */}
-      {/* MAIN HEADER */}
-      {/* =============================== */}
-      <div className="w-full px-3 sm:px-5 lg:px-8 py-2 md:py-2.5">
-        <div className="flex items-center justify-between">
-          {/* ================= Mobile / Tablet ================= */}
-          <div className="flex lg:hidden items-center flex-1 min-w-0 gap-2">
-            <div className="flex-shrink-0">
+      {/* Main Navbar */}
+      <div
+        className={`w-full transition-all duration-300 ${
+          scrolled
+            ? "bg-[#080B10]/95 backdrop-blur-xl border-b border-white/10 shadow-2xl py-3"
+            : "bg-[#0E121A]/85 backdrop-blur-md border-b border-white/5 py-4"
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            {/* Logo & Company Title */}
+            <div className="flex items-center gap-3 sm:gap-4">
               <Logo />
+              <div className="flex flex-col">
+                <h1 className="text-white font-extrabold text-xs xs:text-sm sm:text-base lg:text-lg tracking-wider font-heading uppercase leading-tight">
+                  Sunlight Forge & Fitting <span className="text-[#D97706]">Pvt. Ltd.</span>
+                </h1>
+                <p className="text-[#F59E0B] text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em]">
+                  Heavy Industrial Infrastructure Metallurgy
+                </p>
+              </div>
             </div>
-            <div className="flex-1 min-w-0">
-              <h2 className="text-[#46127B] font-extrabold leading-tight text-[10px] xs:text-[11px] sm:text-xs truncate">
-                SUNLIGHT FORGE & FITTING PVT. LTD.
-              </h2>
-              <p className="text-[#03A58D] uppercase font-semibold text-[6px] xs:text-[7px] sm:text-[8px] tracking-[1px] sm:tracking-[1.5px] truncate">
-                ISO 9001:2015 Certified Company
-              </p>
-            </div>
-          </div>
 
-          {/* ================= Desktop ================= */}
-          <div className="hidden lg:flex items-center gap-3 xl:gap-4">
-            <Logo />
-            <div>
-              <h2 className="text-[#46127B] font-black text-base xl:text-lg 2xl:text-xl leading-tight">
-                SUNLIGHT FORGE & FITTING PVT. LTD.
-              </h2>
-              <p className="text-[#03A58D] text-[10px] xl:text-xs uppercase font-semibold tracking-[2px] xl:tracking-[2.5px]">
-                ISO 9001:2015 Certified Company
-              </p>
-            </div>
-          </div>
-
-          {/* ================= Desktop Navigation ================= */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 relative">
-            {navLinks.map((item) => {
-              if (item.hasDropdown) {
-                return (
-                  <div
-                    key={item.to}
-                    ref={dropdownRef}
-                    className="relative h-full flex items-center py-2"
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
-                  >
-                    <NavLink
-                      to={item.to}
-                      end={item.to === "/"}
-                      className={({ isActive }) =>
-                        `relative font-semibold text-sm lg:text-base transition-all duration-300 flex items-center gap-1 py-1
-                         after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:bg-[#46127B]
-                         after:transition-all after:duration-300
-                         ${isActive ? "text-[#46127B] after:w-full" : "text-gray-700 hover:text-[#46127B] after:w-0 hover:after:w-full"}`
-                      }
-                    >
-                      {item.label}
-                      <ChevronDown
-                        size={16}
-                        className={`transition-transform duration-300 ${isDropdownOpen ? "rotate-180" : ""}`}
-                      />
-                    </NavLink>
-
-                    {/* ─── NEW SPLIT-PANEL MEGA MENU WITH 70% HEIGHT ─── */}
+            {/* Desktop Navigation */}
+            <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+              {navLinks.map((item) => {
+                if (item.hasDropdown) {
+                  return (
                     <div
-                      className={`absolute right-0 top-[110%] w-[750px] max-h-[70vh] bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)] border border-gray-100 transition-all duration-300 origin-top z-[1000] overflow-hidden flex flex-col ${
-                        isDropdownOpen
-                          ? "opacity-100 visible translate-y-0 scale-100"
-                          : "opacity-0 invisible translate-y-4 scale-95 pointer-events-none"
-                      }`}
+                      key={item.to}
+                      ref={dropdownRef}
+                      className="relative"
+                      onMouseEnter={handleMouseEnter}
+                      onMouseLeave={handleMouseLeave}
                     >
-                      {/* Scrollable content wrapper */}
-                      <div className="flex flex-1 overflow-hidden">
-                        {/* Left Sidebar Call to action */}
-                        <div className="w-1/3 bg-gradient-to-br from-[#46127B] to-[#2E0B52] p-8 text-white flex flex-col justify-between relative overflow-hidden">
-                          {/* Decorative circle */}
-                          <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#03A58D] rounded-full blur-3xl opacity-20"></div>
+                      <NavLink
+                        to={item.to}
+                        className={({ isActive }) =>
+                          `px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wider transition-all duration-300 flex items-center gap-1.5 ${
+                            isActive || isDropdownOpen
+                              ? "text-white bg-white/10 border border-[#D97706]/40 shadow-[0_0_15px_rgba(217,119,6,0.25)]"
+                              : "text-slate-300 hover:text-white hover:bg-white/5"
+                          }`
+                        }
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          size={15}
+                          className={`transition-transform duration-300 ${
+                            isDropdownOpen ? "rotate-180 text-[#D97706]" : "text-slate-400"
+                          }`}
+                        />
+                      </NavLink>
 
-                          <div className="relative z-10">
-                            <h3 className="text-xl font-bold mb-3 leading-tight">
-                              Premium Industrial Solutions
-                            </h3>
-                            <p className="text-white/70 text-sm leading-relaxed mb-6">
-                              Explore our ISO-certified range of high-quality
-                              forged fittings, flanges, and more built for
-                              extreme durability.
-                            </p>
+                      {/* Mega Menu Dropdown */}
+                      <div
+                        className={`absolute right-0 top-full pt-3 w-[720px] transition-all duration-300 origin-top-right z-[1000] ${
+                          isDropdownOpen
+                            ? "opacity-100 visible translate-y-0 scale-100"
+                            : "opacity-0 invisible -translate-y-2 scale-95 pointer-events-none"
+                        }`}
+                      >
+                        <div className="bg-[#0E121A] rounded-2xl border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] overflow-hidden flex flex-row">
+                          {/* Sidebar Panel */}
+                          <div className="w-5/12 bg-gradient-to-br from-[#080B10] to-[#151B26] p-6 border-r border-white/10 flex flex-col justify-between relative">
+                            <div className="relative z-10">
+                              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D97706]/15 border border-[#D97706]/30 text-[#F59E0B] text-[10px] font-bold uppercase tracking-widest mb-4">
+                                <Award size={12} /> Enterprise Catalog
+                              </div>
+                              <h3 className="text-white font-extrabold text-lg leading-snug font-heading mb-2">
+                                Heavy Industrial Metallurgy
+                              </h3>
+                              <p className="text-slate-400 text-xs leading-relaxed">
+                                ISO-certified high-yield steel pipes, forged fittings, & flanges engineered for extreme pressure environments.
+                              </p>
+                            </div>
+
+                            <Link
+                              to="/products"
+                              onClick={() => setIsDropdownOpen(false)}
+                              className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-[#D97706]/20 mt-6"
+                            >
+                              <span>Explore Full Catalog</span>
+                              <ArrowRight size={14} />
+                            </Link>
                           </div>
-                          <Link
-                            to="/products"
-                            onClick={() => setIsDropdownOpen(false)}
-                            className="relative z-10 inline-flex items-center gap-2 text-sm font-bold text-[#03A58D] hover:text-white transition-colors group w-max"
-                          >
-                            View Full Catalog
-                            <ArrowRight
-                              size={16}
-                              className="transform group-hover:translate-x-1 transition-transform"
-                            />
-                          </Link>
-                        </div>
 
-                        {/* Right Grid - Products */}
-                        <div className="w-2/3 p-6 bg-gray-50/50 overflow-y-auto">
-                          <div className="grid grid-cols-2 gap-3">
-                            {products.map((product) => (
-                              <Link
-                                key={product.id}
-                                to={`/products/${product.slug}`}
-                                onClick={() => setIsDropdownOpen(false)}
-                                className="group flex items-center p-3 rounded-xl hover:bg-white hover:shadow-md border border-transparent hover:border-gray-200 transition-all duration-300"
-                              >
-                                <div className="w-10 h-10 rounded-lg bg-[#46127B]/5 flex items-center justify-center text-[#03A58D] group-hover:bg-[#03A58D] group-hover:text-white transition-colors shrink-0">
-                                  {productIcons[product.name] || (
-                                    <Box size={18} />
-                                  )}
-                                </div>
-                                <div className="ml-4 min-w-0">
-                                  <span className="block font-semibold text-gray-800 group-hover:text-[#46127B] text-sm truncate transition-colors">
-                                    {product.name}
-                                  </span>
-                                </div>
-                              </Link>
-                            ))}
+                          {/* Product Grid Panel */}
+                          <div className="w-7/12 p-5 bg-[#0E121A]/95 overflow-y-auto max-h-[380px]">
+                            <div className="grid grid-cols-2 gap-2">
+                              {products.map((product) => (
+                                <Link
+                                  key={product.id}
+                                  to={`/products/${product.slug}`}
+                                  onClick={() => setIsDropdownOpen(false)}
+                                  className="group flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/5 border border-transparent hover:border-white/10 transition-all duration-200"
+                                >
+                                  <div className="w-8 h-8 rounded-lg bg-[#D97706]/15 group-hover:bg-[#D97706] flex items-center justify-center text-[#F59E0B] group-hover:text-white transition-colors flex-shrink-0">
+                                    {productIcons[product.name] || <Box size={16} />}
+                                  </div>
+                                  <div className="min-w-0">
+                                    <span className="block font-semibold text-slate-200 group-hover:text-white text-xs truncate transition-colors">
+                                      {product.name}
+                                    </span>
+                                    <span className="block text-[10px] text-slate-500 truncate">
+                                      ASTM / ASME Grades
+                                    </span>
+                                  </div>
+                                </Link>
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  );
+                }
+
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.to === "/"}
+                    className={({ isActive }) =>
+                      `px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wider transition-all duration-300 ${
+                        isActive
+                          ? "text-white bg-white/10 border border-[#D97706]/40 shadow-[0_0_15px_rgba(217,119,6,0.25)]"
+                          : "text-slate-300 hover:text-white hover:bg-white/5"
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
                 );
-              }
+              })}
 
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === "/"}
-                  className={desktopNavClass}
-                >
-                  {item.label}
-                </NavLink>
-              );
-            })}
-          </nav>
+              {/* Get Quote Quick Button */}
+              <Link
+                to="/contact"
+                className="ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white text-xs font-extrabold uppercase tracking-widest transition-all duration-300 shadow-lg shadow-[#D97706]/20 border border-[#F59E0B]/30 hover:scale-105"
+              >
+                <span>Request Quote</span>
+                <ArrowRight size={14} />
+              </Link>
 
-          {/* ================= Mobile Menu Button ================= */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden flex items-center justify-center w-10 h-10 rounded-lg hover:bg-[#46127B]/10 transition-colors duration-300 flex-shrink-0"
-            aria-label="Toggle Menu"
-          >
-            {mobileOpen ? (
-              <X className="w-5 h-5 text-[#46127B]" />
-            ) : (
-              <Menu className="w-5 h-5 text-[#46127B]" />
-            )}
-          </button>
+              {/* Theme Toggle Button (Desktop) */}
+              <div className="ml-1 hidden sm:block">
+                <ThemeToggle />
+              </div>
+            </nav>
+
+            {/* Mobile Actions (Theme Toggle & Menu Button) */}
+            <div className="flex items-center gap-2 lg:hidden">
+              <ThemeToggle />
+
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
+                aria-label="Toggle Menu"
+              >
+                {mobileOpen ? <X size={20} className="text-[#D97706]" /> : <Menu size={20} />}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* =============================== */}
-      {/* MOBILE OVERLAY-STYLE MENU WITH GRID */}
-      {/* =============================== */}
+      {/* Mobile Overlay Menu */}
       <div
-        className={`lg:hidden absolute top-full left-0 right-0 bg-white shadow-2xl border-t border-gray-100 transition-all duration-300 ease-in-out overflow-hidden ${
-          mobileOpen
-            ? "max-h-[calc(100vh-100px)] opacity-100 visible"
-            : "max-h-0 opacity-0 invisible"
+        className={`lg:hidden fixed inset-x-0 top-[100px] bg-[#080B10]/98 backdrop-blur-2xl border-b border-white/10 transition-all duration-400 ease-in-out overflow-hidden ${
+          mobileOpen ? "max-h-[calc(100vh-100px)] opacity-100 py-6" : "max-h-0 opacity-0 py-0"
         }`}
       >
-        <div className="px-4 sm:px-6 py-4 sm:py-6 overflow-y-auto max-h-[calc(100vh-120px)]">
-          <nav className="flex flex-col gap-1">
+        <div className="max-w-7xl mx-auto px-6 overflow-y-auto max-h-[calc(100vh-140px)] space-y-4">
+          <nav className="flex flex-col gap-2">
             {navLinks.map((item) => {
               if (item.hasDropdown) {
                 return (
-                  <div
-                    key={item.to}
-                    className="flex flex-col border-b border-gray-100 last:border-0 overflow-hidden"
-                  >
+                  <div key={item.to} className="flex flex-col rounded-xl bg-white/5 overflow-hidden">
                     <button
                       onClick={() => setMobileProductsOpen(!mobileProductsOpen)}
-                      className="w-full flex items-center justify-between px-4 py-3.5 rounded-lg font-medium text-sm transition-all duration-200 text-gray-700 hover:bg-[#46127B]/5"
+                      className="w-full flex items-center justify-between px-4 py-3 text-slate-200 font-semibold text-sm uppercase tracking-wider"
                     >
-                      <span
-                        className={
-                          mobileProductsOpen ? "text-[#46127B] font-bold" : ""
-                        }
-                      >
+                      <span className={mobileProductsOpen ? "text-[#F59E0B]" : ""}>
                         {item.label}
                       </span>
                       <ChevronDown
-                        size={18}
+                        size={16}
                         className={`transition-transform duration-300 ${
-                          mobileProductsOpen
-                            ? "rotate-180 text-[#46127B]"
-                            : "text-gray-400"
+                          mobileProductsOpen ? "rotate-180 text-[#D97706]" : "text-slate-400"
                         }`}
                       />
                     </button>
 
-                    {/* Mobile Products Grid Dropdown - Clean UI */}
-                    <div
-                      className={`grid grid-cols-2 gap-2 transition-all duration-300 ease-in-out origin-top ${
-                        mobileProductsOpen
-                          ? "max-h-[600px] opacity-100 p-2 mb-2 scale-100"
-                          : "max-h-0 opacity-0 m-0 p-0 scale-95"
-                      }`}
-                    >
-                      {products.map((product) => (
-                        <Link
-                          key={product.id}
-                          to={`/products/${product.slug}`}
-                          onClick={() => setMobileOpen(false)}
-                          className="flex flex-col items-center text-center p-3 rounded-xl bg-gray-50 border border-gray-100 hover:border-[#03A58D]/30 hover:bg-[#03A58D]/5 transition-all"
-                        >
-                          <span className="text-[#03A58D] mb-1.5 bg-white p-2 rounded-lg shadow-sm">
-                            {productIcons[product.name] || <Box size={16} />}
-                          </span>
-                          <span className="text-[11px] font-semibold text-gray-700 leading-tight">
-                            {product.name}
-                          </span>
-                        </Link>
-                      ))}
-                      <Link
-                        to="/products"
-                        onClick={() => setMobileOpen(false)}
-                        className="col-span-2 mt-2 py-2.5 flex items-center justify-center gap-2 text-xs font-bold text-[#46127B] bg-[#46127B]/5 rounded-xl hover:bg-[#46127B]/10 transition-colors"
-                      >
-                        Browse All Products <ArrowRight size={14} />
-                      </Link>
-                    </div>
+                    {mobileProductsOpen && (
+                      <div className="grid grid-cols-2 gap-2 p-3 bg-[#0E121A]/80 border-t border-white/5">
+                        {products.map((product) => (
+                          <Link
+                            key={product.id}
+                            to={`/products/${product.slug}`}
+                            onClick={() => setMobileOpen(false)}
+                            className="flex flex-col p-2.5 rounded-lg bg-white/5 border border-white/5 text-xs text-slate-300 hover:text-white"
+                          >
+                            <span className="font-semibold text-slate-200 truncate">{product.name}</span>
+                            <span className="text-[10px] text-slate-500">ASTM Grade</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 );
               }
+
               return (
                 <NavLink
                   key={item.to}
@@ -491,10 +431,10 @@ const Header = () => {
                   end={item.to === "/"}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `px-4 py-3.5 rounded-lg font-medium text-sm transition-all duration-200 border-b border-gray-100 last:border-0 ${
+                    `px-4 py-3 rounded-xl font-semibold text-sm uppercase tracking-wider transition-all ${
                       isActive
-                        ? "bg-[#46127B] text-white border-transparent"
-                        : "text-gray-700 hover:bg-[#46127B]/5"
+                        ? "bg-[#D97706] text-white"
+                        : "bg-white/5 text-slate-300 hover:bg-white/10"
                     }`
                   }
                 >
@@ -504,31 +444,14 @@ const Header = () => {
             })}
           </nav>
 
-          {/* Mobile Contact Action Bar - Enhanced */}
-          <div className="mt-6 pt-5 border-t border-gray-100">
-            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 px-2">
-              Contact Us
-            </h4>
-            <div className="space-y-3">
-              <a
-                href="tel:+919636901159"
-                className="flex items-center gap-3 px-2 text-gray-700 hover:text-[#46127B] transition-colors text-sm font-medium"
-              >
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#03A58D]/10 flex items-center justify-center">
-                  <Phone size={14} className="text-[#03A58D]" />
-                </div>
-                +91 96369 01159
-              </a>
-              <a
-                href="mailto:sunlight.barmer@gmail.com"
-                className="flex items-center gap-3 px-2 text-gray-700 hover:text-[#46127B] transition-colors text-sm font-medium break-all"
-              >
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-[#03A58D]/10 flex items-center justify-center">
-                  <Mail size={14} className="text-[#03A58D]" />
-                </div>
-                sunlight.barmer@gmail.com
-              </a>
-            </div>
+          <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
+            <Link
+              to="/contact"
+              onClick={() => setMobileOpen(false)}
+              className="w-full text-center py-3 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] text-white font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-[#D97706]/20"
+            >
+              Request Quote
+            </Link>
           </div>
         </div>
       </div>

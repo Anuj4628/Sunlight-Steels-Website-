@@ -68,7 +68,7 @@ import APIX70Page from "./APIX70Page";
 import ASTMA333Page from "./ASTMA333Page";
 
 // ASTM A335 Alloy Steel
-import ASTMA335P1Page from "./ASTMA335P1Page ";
+import ASTMA335P1Page from "./ASTMA335P1Page";
 import ASTMA335P2Page from "./ASTMA335P2Page";
 import ASTMA335P5Page from "./ASTMA335P5Page";
 import ASTMA335P9Page from "./ASTMA335P9Page";
@@ -82,7 +82,7 @@ import ASTMA335P92Page from "./ASTMA335P92Page";
 // ASTM A691 Alloy Steel
 import ASTMA6911CRPage from "./ASTMA6911CRPage";
 import ASTMA6911_14CRPage from "./ASTMA6911_14CRPage";
-import ASTMA6912_14CRPage from "./ASTMA6912_14CRPage ";
+import ASTMA6912_14CRPage from "./ASTMA6912_14CRPage";
 
 // ============================================
 // SHEETS & PLATES
@@ -102,7 +102,7 @@ import NickelAlloy201RoundBarsPage from "./NickelAlloy201RoundBarsPage";
 
 // Monel
 import Monel400RoundBarsPage from "./Monel400RoundBarsPage";
-import MonelK500RoundBarsPage from "./Monel400RoundBarsPage";
+import MonelK500RoundBarsPage from "./MonelK500RoundBarsPage";
 
 // Inconel
 import Inconel600RoundBarsPage from "./Inconel600RoundBarsPage";
@@ -128,7 +128,7 @@ import Stainless304LNRoundBarsPage from "./Stainless304LNRoundBarsPage";
 import Stainless309RoundBarsPage from "./Stainless309RoundBarsPage";
 import Stainless309SRoundBarsPage from "./Stainless309SRoundBarsPage";
 import Stainless309HRoundBarsPage from "./Stainless309HRoundBarsPage";
-import Stainless310RoundBarsPage from "./Stainless310RoundBarsPage ";
+import Stainless310RoundBarsPage from "./Stainless310RoundBarsPage";
 import Stainless310HRoundBarsPage from "./Stainless310HRoundBarsPage";
 import Stainless310SRoundBarsPage from "./Stainless310SRoundBarsPage";
 import Stainless316RoundBarsPage from "./Stainless316RoundBarsPage";

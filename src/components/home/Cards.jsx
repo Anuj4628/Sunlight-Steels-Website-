@@ -1,6 +1,8 @@
 // src/components/home/Cards.jsx
 import React from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight, ShieldCheck, Layers, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
 
 import buttweld from "../../assets/productsImage/buttweld.jpg";
 import coils from "../../assets/productsImage/coils.jpg";
@@ -11,177 +13,169 @@ import sheets from "../../assets/productsImage/sheets.jpg";
 import strips from "../../assets/productsImage/strips.jpg";
 import fas from "../../assets/productsImage/fastener.jpg";
 
-import { ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
-
 const Cards = () => {
   const cardData = [
     {
       id: 1,
       title: "PIPES & TUBES",
       image: pipes,
-      description:
-        "Premium quality pipes and tubes for industrial applications",
+      description: "Seamless & welded high-pressure pipes and tubes in duplex, stainless & nickel alloy grades.",
       link: "/products/pipes-tubes",
+      tag: "ASTM / ASME Specs",
     },
     {
       id: 2,
       title: "SHEETS & PLATES",
       image: sheets,
-      description: "High-grade sheets and plates for heavy engineering",
+      description: "Heavy-duty mill-certified stainless steel sheets, coils, and corrosion-resistant plates.",
       link: "/products/sheets-plates",
+      tag: "High Yield Strength",
     },
     {
       id: 3,
       title: "FLANGES & FITTINGS",
       image: flanges,
-      description: "High-strength flanges and fittings for secure connections",
+      description: "Precision-engineered slip-on, weld-neck & blind flanges rated for high-integrity piping systems.",
       link: "/products/flanges",
+      tag: "Pressure Class 150-2500",
     },
     {
       id: 4,
       title: "RODS & BARS",
       image: roundBars,
-      description: "Precision rods and bars for critical applications",
+      description: "Ultra-precise cold drawn round bars, hex rods, and billets with micron-level tolerances.",
       link: "/products/round-bars",
+      tag: "Precision Machined",
     },
     {
       id: 5,
       title: "COILS",
       image: coils,
-      description:
-        "High-quality coils for continuous processing and manufacturing",
+      description: "High-grade rolled coils designed for continuous industrial processing and cold forming.",
       link: "/products/sheets-plates",
+      tag: "Cold Rolled / Hot Rolled",
     },
     {
       id: 6,
       title: "STRIPS",
       image: strips,
-      description: "Precision strips for specialized industrial applications",
+      description: "Specialized precision steel strips engineered for heat exchangers and automotive assemblies.",
       link: "/products/cladded-plates",
+      tag: "Slit & Annealed",
     },
     {
       id: 7,
       title: "BUTTWELD FITTINGS",
       image: buttweld,
-      description: "Precision buttweld fittings for piping systems",
+      description: "Seamless elbows, tees, reducers, and caps tested for 100% hydrostatic reliability.",
       link: "/products/buttweld-fittings",
+      tag: "NACE Compliant",
     },
     {
       id: 8,
       title: "FASTENERS",
       image: fas,
-      description:
-        "Corrosion-resistant stainless steel, alloy steel, duplex, and nickel alloy fasteners for critical industries.",
+      description: "Corrosion-resistant stainless, duplex, and super-alloy heavy hex bolts, studs, and nuts.",
       link: "/products/fasteners",
+      tag: "High Tensile Fastening",
     },
   ];
 
-  const fadeUp = {
-    hidden: { opacity: 0, y: 50 },
+  const containerVariant = {
+    hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut",
-      },
+      transition: { staggerChildren: 0.08 },
     },
   };
 
-  const imageVariants = {
-    hidden: { scale: 1.1, opacity: 0 },
+  const itemVariant = {
+    hidden: { opacity: 0, y: 30 },
     visible: {
-      scale: 1,
       opacity: 1,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut",
-      },
+      y: 0,
+      transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
     },
   };
 
   return (
-    <section className="w-full py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-6">
+    <section className="w-full py-20 bg-[#080B10] relative overflow-hidden font-sans border-y border-white/5">
+      {/* Background ambient lighting */}
+      <div className="absolute inset-0 pointer-events-none steel-grid-bg opacity-20" />
+      <div className="absolute top-1/2 left-0 w-96 h-96 bg-[#D97706]/10 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <span className="w-10 h-0.5 bg-[#03A58D]"></span>
-            <span className="text-xs font-bold tracking-[0.25em] text-[#46127B] uppercase">
-              Product Manifest
-            </span>
-            <span className="w-10 h-0.5 bg-[#03A58D]"></span>
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#F59E0B] text-xs font-extrabold uppercase tracking-widest mb-4">
+            <Layers size={14} className="text-[#D97706]" />
+            Product Manifest & Metallurgy Classifications
           </div>
-          <h2 className="text-3xl md:text-4xl font-black uppercase text-[#46127B]">
-            Industrial Product
-            <br />
-            <span className="text-[#03A58D]">Classifications</span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold uppercase text-white font-heading tracking-tight">
+            Certified Industrial <span className="text-[#D97706]">Products</span>
           </h2>
-          <p className="mt-3 text-sm text-slate-500 max-w-2xl mx-auto">
-            Premium quality industrial components engineered for critical
-            applications across global industries
+          <p className="mt-4 text-sm sm:text-base text-slate-400 font-medium leading-relaxed">
+            Engineered to international ASTM, ASME, DIN, and ISO standards for mission-critical infrastructure across 50+ countries.
           </p>
         </div>
 
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {cardData.map((card, index) => (
-            <motion.div
-              key={card.id}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{
-                once: true,
-                amount: 0.2,
-                margin: "0px 0px -50px 0px",
-              }}
-              variants={fadeUp}
-              transition={{ delay: index * 0.08 }}
-              className="h-full flex" /* <-- Added flex so child Link can stretch */
-            >
+        <motion.div
+          variants={containerVariant}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.15 }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
+          {cardData.map((card) => (
+            <motion.div key={card.id} variants={itemVariant} className="h-full">
               <Link
                 to={card.link}
-                className="group block bg-white rounded-2xl overflow-hidden border-2 border-slate-200 hover:border-[#46127B] transition-all duration-300 hover:shadow-xl hover:-translate-y-2 w-full flex flex-col"
+                className="group relative flex flex-col h-full industrial-card rounded-2xl overflow-hidden hover:border-[#D97706]/60 hover:shadow-[0_15px_40px_-10px_rgba(217,119,6,0.3)] transition-all duration-400 hover:-translate-y-2"
               >
+                {/* Metallic Top Border Highlight */}
+                <div className="h-1 w-full bg-gradient-to-r from-transparent via-[#D97706] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
                 {/* Image Container */}
-                <div className="relative w-full h-48 overflow-hidden bg-slate-100 shrink-0">
-                  <motion.img
+                <div className="relative w-full h-48 overflow-hidden bg-[#080B10]">
+                  <img
                     src={card.image}
                     alt={card.title}
-                    className="w-full h-full object-cover"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    variants={imageVariants}
-                    transition={{ delay: index * 0.08 + 0.1 }}
+                    className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out opacity-90 group-hover:opacity-100"
                   />
-                  {/* Image Overlay - Purple gradient on hover */}
-                  {/* <div className="absolute inset-0 bg-gradient-to-t from-[#46127B]/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" /> */}
+                  {/* Subtle gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-90" />
+
+                  {/* Spec Badge */}
+                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#080B10]/85 backdrop-blur-md border border-white/10 text-[10px] font-bold text-[#F59E0B] uppercase tracking-wider">
+                    {card.tag}
+                  </div>
                 </div>
 
                 {/* Content */}
-                <div className="p-6 bg-white group-hover:bg-[#46127B] transition-colors duration-300 flex-grow flex flex-col justify-between">
+                <div className="p-6 flex flex-col flex-1 justify-between">
                   <div>
-                    <h3 className="text-lg font-black text-[#46127B] uppercase group-hover:text-white transition-colors duration-300">
+                    <h3 className="text-lg font-black text-white uppercase font-heading group-hover:text-[#F59E0B] transition-colors duration-300">
                       {card.title}
                     </h3>
-                    <p className="text-sm text-slate-500 group-hover:text-white/80 mt-2 leading-relaxed transition-colors duration-300">
+                    <p className="text-xs text-slate-400 leading-relaxed mt-2.5 font-medium line-clamp-3">
                       {card.description}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 mt-4 text-[#03A58D] font-semibold text-sm group-hover:text-white group-hover:gap-3 transition-all duration-300">
-                    <span>Explore</span>
-                    <ArrowRight
-                      size={16}
-                      className="group-hover:translate-x-1 transition-transform"
-                    />
+
+                  <div className="pt-6 mt-4 border-t border-white/5 flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#D97706] uppercase tracking-wider group-hover:text-[#F59E0B] transition-colors">
+                      View Specifications
+                    </span>
+                    <div className="w-7 h-7 rounded-full bg-white/5 group-hover:bg-[#D97706] flex items-center justify-center text-slate-300 group-hover:text-white transition-all duration-300 group-hover:translate-x-1 shadow-md">
+                      <ChevronRight size={15} />
+                    </div>
                   </div>
                 </div>
               </Link>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -1,15 +1,31 @@
-// src/pages/Home/Home.jsx
-import React, { useState, useEffect, useRef } from "react";
-import { useInView } from "framer-motion";
+// src/pages/Home.jsx
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { IoLogoWhatsapp } from "react-icons/io";
-import { IoIosCall } from "react-icons/io";
+import { Helmet } from "react-helmet-async";
+import { motion } from "framer-motion";
+import CountUp from "react-countup";
+import Marquee from "react-fast-marquee";
+import { IoLogoWhatsapp, IoIosCall } from "react-icons/io";
+
+const resolveComp = (Comp) => {
+  if (!Comp) return () => null;
+  if (typeof Comp === "function" || (typeof Comp === "object" && Comp.$$typeof)) {
+    return Comp;
+  }
+  if (Comp.default && (typeof Comp.default === "function" || (typeof Comp.default === "object" && Comp.default.$$typeof))) {
+    return Comp.default;
+  }
+  if (Comp.default?.default) {
+    return Comp.default.default;
+  }
+  return Comp;
+};
+
+const SafeCountUp = resolveComp(CountUp);
+const SafeMarquee = resolveComp(Marquee);
 import {
   ArrowRight,
   ShieldCheck,
-  Globe2,
-  Clock3,
-  CheckCircle,
   Building2,
   Factory,
   Ship,
@@ -20,26 +36,17 @@ import {
   Car,
   Gauge,
   FileText,
-  Download,
   Users,
-  Package,
   TrendingUp,
   MapPin,
   Award,
-  Truck,
-  Headphones,
-  Layers,
-  ChevronRight,
-  Phone,
-  MessageCircle,
+  CheckCircle,
+  Star,
 } from "lucide-react";
-import { motion } from "framer-motion";
 
-// Import components
+// Components & Images
 import Cards from "../components/home/Cards";
-import { Helmet } from "react-helmet-async";
 
-// home images
 import hero from "../assets/logo/home-hero.jpeg";
 import hero2 from "../assets/logo/home-hero2.jpeg";
 import hero3 from "../assets/logo/home-hero3.jpeg";
@@ -76,7 +83,6 @@ import power from "../assets/industriesImage/power.png";
 import auto from "../assets/industriesImage/auto.png";
 import marine from "../assets/industriesImage/marine.png";
 
-// Country flags mapping
 const countryCodes = {
   UAE: "ae",
   "Saudi Arabia": "sa",
@@ -130,91 +136,17 @@ const countryCodes = {
   Myanmar: "mm",
 };
 
-// Color mapping for third-party logos (mobile colorful)
-const logoColors = {
-  ABS: "hover:bg-blue-100 border-blue-200",
-  "Bureau Veritas": "hover:bg-green-100 border-green-200",
-  DNV: "hover:bg-red-100 border-red-200",
-  "IR Class": "hover:bg-purple-100 border-purple-200",
-  "Lloyd's": "hover:bg-yellow-100 border-yellow-200",
-  SGS: "hover:bg-emerald-100 border-emerald-200",
-  TUV: "hover:bg-orange-100 border-orange-200",
-  UHDE: "hover:bg-cyan-100 border-cyan-200",
-};
-
-// Animated Number Component
-const AnimatedNumber = ({ target, suffix = "", duration = 2000 }) => {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
-
-  useEffect(() => {
-    if (inView) {
-      let start = 0;
-      const stepTime = 16; // ~60fps
-      const steps = duration / stepTime;
-      const increment = parseInt(target) / steps;
-
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= parseInt(target)) {
-          setCount(parseInt(target));
-          clearInterval(timer);
-        } else {
-          setCount(Math.floor(start));
-        }
-      }, stepTime);
-
-      return () => clearInterval(timer);
-    }
-  }, [inView, target, duration]);
-
-  return (
-    <span ref={ref} className="font-sans">
-      {count}
-      {suffix}
-    </span>
-  );
-};
-
 const Home = () => {
-  // Hero images array for slideshow
   const heroImages = [hero, hero2, hero3, hero4, hero5];
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // Auto-slideshow effect
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % heroImages.length);
-    }, 5000);
+      setCurrentImageIndex((prev) => (prev + 1) % heroImages.length);
+    }, 6000);
     return () => clearInterval(interval);
   }, [heroImages.length]);
 
-  // Animation variants
-  const fadeUp = {
-    hidden: { opacity: 0, y: 40 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
-  };
-
-  const fadeLeft = {
-    hidden: { opacity: 0, x: -50 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.6 } },
-  };
-
-  const fadeRight = {
-    hidden: { opacity: 0, x: 50 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.6 } },
-  };
-
-  const staggerContainer = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.15 },
-    },
-  };
-
-  // Third-party logos data
   const thirdPartyLogos = [
     { id: 1, name: "ABS", logo: abslogo },
     { id: 2, name: "Bureau Veritas", logo: bureaulogo },
@@ -226,7 +158,6 @@ const Home = () => {
     { id: 8, name: "UHDE", logo: uhdelogo },
   ];
 
-  // Partners data
   const partners = [
     partner41,
     partner45,
@@ -238,7 +169,6 @@ const Home = () => {
     partner55,
   ];
 
-  // Industries data with images
   const industries = [
     { name: "Oil & Gas", image: oil, icon: Factory },
     { name: "Power Plants", image: power, icon: Zap },
@@ -250,171 +180,47 @@ const Home = () => {
     { name: "Automobile", image: auto, icon: Car },
   ];
 
-  // Stats data
-  const stats = [
-    { value: "50+", label: "EXPORT COUNTRIES", icon: Globe2 },
-    { value: "100+", label: "DOMESTIC HUBS", icon: MapPin },
-    { value: "12", label: "HOURS RESPONSE", icon: Clock3 },
-    { value: "100%", label: "QUALITY ASSURED", icon: ShieldCheck },
-  ];
-
-  // Services data
   const services = [
     {
       number: "01",
-      title: "Advanced Fabrication",
+      title: "Advanced Precision Fabrication",
       description:
-        "Utilizing high-precision CNC machining and modern forging lines to deliver components with ultra-tight dimensional accuracy.",
+        "Utilizing high-precision CNC machining and modern forging lines to deliver components with ultra-tight dimensional tolerances.",
       icon: Gauge,
     },
     {
       number: "02",
-      title: "Rigorous Validation",
+      title: "Rigorous Quality Validation",
       description:
         "Comprehensive quality protocols including PMI testing, ultrasonic inspection, and hydrostatic checks for 100% field reliability.",
       icon: ShieldCheck,
     },
     {
       number: "03",
-      title: "Technical Consulting",
+      title: "Metallurgical Technical Consulting",
       description:
         "Our metal alloy specialists provide data-driven guidance on selecting optimal grades for extreme pressure and corrosive environments.",
       icon: Users,
     },
     {
       number: "04",
-      title: "Direct Value Chain",
+      title: "Direct Integrated Value Chain",
       description:
         "Benefit from mill-certified supply and competitive manufacturer pricing with complete batch traceability and faster lead times.",
       icon: TrendingUp,
     },
   ];
 
-  // Domestic cities
   const domesticCities = [
-    "Bengaluru",
-    "Mumbai",
-    "Chennai",
-    "Hyderabad",
-    "Kolkata",
-    "Pune",
-    "New Delhi",
-    "Ahmedabad",
-    "Jaipur",
-    "Surat",
-    "Salem",
-    "Gandhinagar",
-    "Bhiwandi",
-    "Tiruppur",
-    "Sivakasi",
-    "Jamnagar",
-    "Satara",
-    "Rajahmundry",
-    "Bhubaneswar",
-    "Vijaywada",
-    "Firozabad",
-    "Bokaro",
-    "Rajkot",
-    "Bharuch",
-    "Panna",
-    "Raipur",
-    "Cochin",
-    "Ludhiana",
-    "Panipat",
-    "Durgapur",
-    "Peenya",
-    "Pimpri",
-    "Channapatna",
-    "Kharagpur",
-    "Nashik",
-    "Bareilly",
-    "Varanasi",
-    "Haldia",
-    "Rourkela",
-    "Patna",
-    "Moradabad",
-    "Indore",
-    "Visakhapatnam",
-    "Trivandrum",
-    "Pithampur",
-    "Dibrugarh",
-    "Angul",
-    "Gwalior",
-    "Coimbatore",
-    "Kannur",
-    "Nagpur",
-    "Vadodara",
-    "Rudrapur",
-    "Noida",
-    "Agra",
-    "Bhagalpur",
-    "Jamshedpur",
-    "Bhilai",
-    "Lucknow",
-    "Kanpur",
-    "Thane",
-    "Bhopal",
-    "Navi Mumbai",
-    "Vasai",
-    "Bikaner",
-    "Maharashtra",
+    "Bengaluru", "Mumbai", "Chennai", "Hyderabad", "Kolkata", "Pune", "New Delhi", "Ahmedabad", "Jaipur", "Surat",
+    "Salem", "Gandhinagar", "Bhiwandi", "Tiruppur", "Sivakasi", "Jamnagar", "Satara", "Rajahmundry", "Bhubaneswar", "Vijaywada",
+    "Firozabad", "Bokaro", "Rajkot", "Bharuch", "Panna", "Raipur", "Cochin", "Ludhiana", "Panipat", "Durgapur",
+    "Peenya", "Pimpri", "Channapatna", "Kharagpur", "Nashik", "Bareilly", "Varanasi", "Haldia", "Rourkela", "Patna",
+    "Moradabad", "Indore", "Visakhapatnam", "Trivandrum", "Pithampur", "Dibrugarh", "Angul", "Gwalior", "Coimbatore", "Kannur",
+    "Nagpur", "Vadodara", "Rudrapur", "Noida", "Agra", "Bhagalpur", "Jamshedpur", "Bhilai", "Lucknow", "Kanpur",
+    "Thane", "Bhopal", "Navi Mumbai", "Vasai", "Bikaner", "Maharashtra",
   ];
 
-  // Export countries with flags
-  const exportCountries = [
-    "India",
-    "UAE",
-    "Saudi Arabia",
-    "Oman",
-    "Qatar",
-    "Kuwait",
-    "USA",
-    "UK",
-    "Germany",
-    "France",
-    "Italy",
-    "Spain",
-    "Netherlands",
-    "Belgium",
-    "Poland",
-    "Norway",
-    "Russia",
-    "Turkey",
-    "Iran",
-    "Japan",
-    "South Korea",
-    "China",
-    "Singapore",
-    "Malaysia",
-    "Thailand",
-    "Vietnam",
-    "Indonesia",
-    "Philippines",
-    "Australia",
-    "Brazil",
-    "Mexico",
-    "Chile",
-    "Colombia",
-    "Venezuela",
-    "South Africa",
-    "Egypt",
-    "Nigeria",
-    "Morocco",
-    "Jordan",
-    "Kazakhstan",
-    "Greece",
-    "Czechia",
-    "Portugal",
-    "Ukraine",
-    "Canada",
-    "Taiwan",
-    "Hong Kong",
-    "Sri Lanka",
-    "Bangladesh",
-    "Myanmar",
-  ];
-
-  // Testimonials data
   const testimonials = [
     {
       quote:
@@ -442,345 +248,216 @@ const Home = () => {
   return (
     <>
       <Helmet>
-        <title>
-          Sunlight Forge & Fitting Pvt. Ltd. | Premium Industrial Infrastructure
-          Components
-        </title>
+        <title>Sunlight Forge & Fitting Pvt. Ltd. | World-Class Industrial Metallurgy & Infrastructure</title>
         <meta
           name="description"
-          content="Premium quality stainless steel flanges, forged pipe fittings, and ferrous & non-ferrous metals for oil & gas, chemical, power, and marine industries."
+          content="ISO 9001:2015 certified manufacturer of high-yield steel pipes, forged fittings, and industrial alloy flanges for severe-pressure energy, refinery, marine, and power applications."
         />
       </Helmet>
 
-      {/* HERO SECTION WITH SLIDESHOW - FIXED FOR MOBILE */}
-      {/* =============================== */}
-      <section
-        className="relative min-h-screen w-full pt-[130px] xs:pt-[135px] sm:pt-[140px] md:pt-[145px] lg:pt-[150px] xl:pt-[160px] flex items-center overflow-hidden"
-        style={{
-          backgroundImage: `url(${heroImages[currentImageIndex]})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          transition: "background-image 1s ease-in-out",
-        }}
-      >
-        {/* Premium Dark Overlay with Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#46127B]/80 via-[#46127B]/10 to-transparent border-none"></div>
-
-        {/* Animated Gradient Overlay */}
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute top-0 right-0 w-[400px] sm:w-[600px] md:w-[800px] h-[400px] sm:h-[600px] md:h-[800px] bg-[#03A58D]/20 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-0 left-0 w-[300px] sm:w-[400px] md:w-[600px] h-[300px] sm:h-[400px] md:h-[600px] bg-[#46127B]/30 rounded-full blur-3xl animate-pulse delay-1000" />
+      {/* HERO SECTION */}
+      <section className="relative min-h-[92vh] w-full flex items-center justify-center overflow-hidden bg-[#080B10]">
+        <div className="absolute inset-0 z-0">
+          <img
+            src={heroImages[currentImageIndex]}
+            alt="Steel Infrastructure"
+            decoding="async"
+            className="w-full h-full object-cover opacity-35 scale-105 transition-transform duration-1000 ease-out"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#080B10] via-[#080B10]/85 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080B10] via-transparent to-[#080B10]/70" />
+          <div className="absolute inset-0 steel-grid-bg opacity-30 pointer-events-none" />
         </div>
 
-        {/* Premium Decorative Elements */}
-        <div className="absolute top-10 right-10 w-16 sm:w-24 md:w-32 h-16 sm:h-24 md:h-32 border border-[#03A58D]/20 rounded-full blur-2xl hidden sm:block" />
-        <div className="absolute bottom-10 left-10 w-12 sm:w-16 md:w-24 h-12 sm:h-16 md:h-24 border border-white/10 rounded-full blur-2xl hidden sm:block" />
+        <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-[#D97706]/15 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-10 left-10 w-[400px] h-[400px] bg-[#EA580C]/10 rounded-full blur-[100px] pointer-events-none" />
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center min-h-[calc(100vh-220px)] sm:min-h-[calc(100vh-240px)] md:min-h-[calc(100vh-260px)] lg:min-h-[calc(100vh-200px)] xl:min-h-[calc(100vh-220px)] py-6 sm:py-8 md:py-12">
-            {/* Premium Text Content */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+          <div className="max-w-4xl space-y-6">
             <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={staggerContainer}
-              className="w-full max-w-4xl"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md"
             >
-              {/* Premium Badge */}
-              <motion.div
-                variants={fadeUp}
-                className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 mb-4 sm:mb-6"
-              >
-                <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 bg-[#03A58D] rounded-full animate-pulse" />
-                <span className="text-[8px] sm:text-xs font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] text-white/90">
-                  Premium Quality
-                </span>
-              </motion.div>
+              <span className="w-2 h-2 rounded-full bg-[#D97706] animate-ping" />
+              <span className="text-xs font-extrabold uppercase tracking-widest text-[#F59E0B] font-sans">
+                ISO 9001:2015 Certified Metallurgy Leadership
+              </span>
+            </motion.div>
 
-              <motion.h1
-                variants={fadeUp}
-                className="font-extrabold text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl uppercase leading-[1.1] text-white font-sans [text-shadow:0_4px_40px_rgba(0,0,0,0.3)]"
-              >
-                Engineered for
-                <br />
-                <span className="text-[#03A58D] [text-shadow:0_0_60px_rgba(3,165,141,0.3)]">
-                  Extremes
-                </span>
-              </motion.h1>
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="text-4xl xs:text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase text-white font-heading leading-[1.05] tracking-tight"
+            >
+              Engineered For <br />
+              <span className="text-[#D97706] [text-shadow:0_0_50px_rgba(217,119,6,0.35)]">
+                Extremes.
+              </span>
+            </motion.h1>
 
-              <motion.p
-                variants={fadeUp}
-                className="text-sm xs:text-base sm:text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl mt-3 sm:mt-4 md:mt-6 font-medium [text-shadow:0_2px_20px_rgba(0,0,0,0.2)]"
-              >
-                Our heavy-duty steel pipes and industrial tubing anchor critical
-                energy, processing, and infrastructure frameworks globally.
-              </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="text-base sm:text-lg md:text-xl text-slate-300 hero-contrast-text font-medium leading-relaxed max-w-2xl"
+            >
+              Our heavy-duty steel pipes, forged fittings, and precision flanges anchor high-pressure energy, refinery, processing, and marine frameworks across 50+ countries worldwide.
+            </motion.p>
 
-              <motion.div
-                variants={fadeUp}
-                className="flex flex-wrap items-center gap-2 sm:gap-3 md:gap-4 pt-2 mt-1 sm:mt-2 font-bold"
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-wrap items-center gap-4 pt-4"
+            >
+              <Link
+                to="/products"
+                className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white font-extrabold text-xs sm:text-sm uppercase tracking-widest transition-all duration-300 shadow-xl shadow-[#D97706]/25 hover:scale-105 border border-[#F59E0B]/40"
               >
-                <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-sm text-white/90 font-sans bg-white/5 backdrop-blur-sm px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10">
-                  <ShieldCheck className="w-3 h-3 sm:w-4 sm:h-4 text-[#03A58D]" />
-                  <span>ISO Certified</span>
-                </div>
-                <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-sm text-white/90 font-sans bg-white/5 backdrop-blur-sm px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10">
-                  <Globe2 className="w-3 h-3 sm:w-4 sm:h-4 text-[#03A58D]" />
-                  <span>Global Reach</span>
-                </div>
-                <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-sm text-white/90 font-sans bg-white/5 backdrop-blur-sm px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10">
-                  <Clock3 className="w-3 h-3 sm:w-4 sm:h-4 text-[#03A58D]" />
-                  <span>24/7 Support</span>
-                </div>
-              </motion.div>
+                <span>Explore Products</span>
+                <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-3 px-8 py-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/20 text-white font-extrabold text-xs sm:text-sm uppercase tracking-widest transition-all duration-300 backdrop-blur-md hover:border-white/40"
+              >
+                <span>Request Quotation</span>
+              </Link>
+            </motion.div>
 
-              <motion.div
-                variants={fadeUp}
-                className="flex flex-wrap items-center gap-3 sm:gap-4 pt-3 sm:pt-4"
-              >
-                <Link
-                  to="/products"
-                  className="group inline-flex items-center gap-1.5 sm:gap-2 bg-[#03A58D] hover:bg-[#028773] text-white font-bold text-xs sm:text-sm md:text-base px-4 sm:px-6 md:px-8 py-2 sm:py-2.5 md:py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#03A58D]/30 font-sans relative overflow-hidden"
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 max-w-3xl"
+            >
+              {[
+                { count: 50, suffix: "+", label: "Export Nations" },
+                { count: 100, suffix: "+", label: "Domestic Hubs" },
+                { count: 100, suffix: "%", label: "Quality Assurance" },
+                { count: 12, suffix: "h", label: "Rapid Response" },
+              ].map((stat, i) => (
+                <div
+                  key={i}
+                  className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-4 text-center hover:border-[#D97706]/40 transition-colors"
                 >
-                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-                  Explore Products
-                  <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-1.5 sm:gap-2 border-2 border-white/30 hover:border-white text-white font-semibold text-xs sm:text-sm md:text-base px-4 sm:px-6 md:px-8 py-2 sm:py-2.5 md:py-3.5 rounded-xl transition-all duration-300 hover:bg-white/10 hover:-translate-y-1 font-sans backdrop-blur-sm"
-                >
-                  Request a Quote
-                </Link>
-              </motion.div>
-
-              <motion.div
-                variants={fadeUp}
-                className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4 pt-4 sm:pt-6 max-w-md"
-              >
-                {[
-                  { value: "100%", label: "Ultrasonic Tested" },
-                  { value: "ISO 9001", label: "Certified" },
-                  { value: "Zero", label: "Delamination Rate" },
-                ].map((stat, index) => (
-                  <div
-                    key={index}
-                    className="text-center bg-white/5 backdrop-blur-sm rounded-lg sm:rounded-xl p-2 sm:p-3 border border-white/10"
-                  >
-                    <p className="text-lg sm:text-xl md:text-2xl font-black text-[#03A58D] font-sans [text-shadow:0_0_30px_rgba(3,165,141,0.2)]">
-                      {stat.value}
-                    </p>
-                    <p className="text-[7px] sm:text-[8px] md:text-[9px] font-bold uppercase tracking-wider text-white/80 font-sans">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
-              </motion.div>
+                  <p className="text-2xl sm:text-3xl font-black text-[#F59E0B] font-heading">
+                    <SafeCountUp end={stat.count} duration={2.5} />
+                    {stat.suffix}
+                  </p>
+                  <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 mt-1 font-sans">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </motion.div>
           </div>
         </div>
 
-        {/* Premium Navigation Dots */}
-        <div className="absolute bottom-10 sm:bottom-14 md:bottom-20 left-1/2 -translate-x-1/2 z-10 flex gap-2 sm:gap-3">
-          {heroImages.map((_, index) => (
+        <div className="absolute bottom-8 right-8 z-10 flex gap-2">
+          {heroImages.map((_, idx) => (
             <button
-              key={index}
-              onClick={() => setCurrentImageIndex(index)}
-              className={`transition-all duration-500 rounded-full ${
-                currentImageIndex === index
-                  ? "bg-[#03A58D] w-6 sm:w-8 md:w-10 h-1.5 sm:h-2 md:h-3 shadow-lg shadow-[#03A58D]/50"
-                  : "bg-white/30 hover:bg-white/50 w-2 sm:w-2.5 md:w-3 h-1.5 sm:h-2 md:h-3"
+              key={idx}
+              onClick={() => setCurrentImageIndex(idx)}
+              className={`h-1.5 transition-all duration-500 rounded-full ${
+                currentImageIndex === idx ? "w-8 bg-[#D97706]" : "w-2 bg-white/30"
               }`}
-              aria-label={`Go to slide ${index + 1}`}
+              aria-label={`Slide ${idx + 1}`}
             />
-          ))}
-        </div>
-
-        {/* Premium Bottom Wave Divider */}
-        <div className="absolute bottom-0 left-0 right-0 overflow-hidden leading-none">
-          <svg
-            viewBox="0 0 1440 80"
-            xmlns="http://www.w3.org/2000/svg"
-            preserveAspectRatio="none"
-            className="w-full h-10 sm:h-14 md:h-16 lg:h-20"
-          >
-            <defs>
-              <linearGradient
-                id="premiumWave"
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="0%"
-              >
-                <stop offset="0%" stopColor="#46127B" />
-                <stop offset="50%" stopColor="#03A58D" stopOpacity="0.6" />
-                <stop offset="100%" stopColor="#46127B" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0,40 C360,80 720,0 1080,40 C1260,60 1380,50 1440,40 L1440,80 L0,80 Z"
-              fill="url(#premiumWave)"
-              opacity="0.95"
-            />
-            <path
-              d="M0,50 C300,20 600,70 900,40 C1100,20 1300,60 1440,50"
-              stroke="#03A58D"
-              strokeWidth="2"
-              fill="none"
-              opacity="0.4"
-            />
-            <path
-              d="M0,55 C250,35 500,65 800,45 C1000,30 1200,55 1440,45"
-              stroke="white"
-              strokeWidth="1"
-              fill="none"
-              opacity="0.15"
-            />
-          </svg>
-        </div>
-      </section>
-
-      {/* =============================== */}
-      {/* TICKER TAPE */}
-      {/* =============================== */}
-      <section className="w-full h-14 sm:h-16 md:h-20 bg-[#46127B] py-2 sm:py-3 overflow-hidden flex items-center border-y border-[#03A58D]/20 mt-8 sm:mt-10">
-        <div className="animate-marquee whitespace-nowrap flex items-center gap-8 sm:gap-12">
-          {[...Array(8)].map((_, i) => (
-            <span
-              key={i}
-              className="text-xs sm:text-sm md:text-base lg:text-xl font-bold uppercase tracking-[0.15em] sm:tracking-[0.2em] md:tracking-[0.25em] text-[#feffff] font-sans"
-            >
-              ◆ FORGING INDUSTRIAL RESILIENCE WORLDWIDE ◆
-            </span>
           ))}
         </div>
       </section>
 
-      {/* =============================== */}
-      {/* FORGING STRUCTURAL ABSOLUTE INTEGRITY */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 md:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+      {/* TICKER MARQUEE */}
+      <section className="w-full bg-[#080B10] py-4 border-y border-white/10 overflow-hidden">
+        <SafeMarquee speed={40} gradient={false}>
+          {[...Array(6)].map((_, idx) => (
+            <div key={idx} className="flex items-center gap-8 mx-6">
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-slate-300 font-heading">
+                ◆ FORGING STRUCTURAL ABSOLUTE INTEGRITY WORLDWIDE ◆
+              </span>
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-[#D97706] font-heading">
+                ISO 9001:2015 CERTIFIED MANUFACTURING
+              </span>
+            </div>
+          ))}
+        </SafeMarquee>
+      </section>
+
+      {/* STRUCTURAL INTEGRITY */}
+      <section className="w-full py-20 bg-[#0E121A] relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <motion.div
-              initial="hidden"
-              whileInView="visible"
+              initial={{ opacity: 0, x: -40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               viewport={{ once: true }}
-              variants={fadeLeft}
-              className="space-y-4 sm:space-y-6"
+              className="space-y-6"
             >
-              <div className="flex items-center gap-3">
-                <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-                <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#46127B] uppercase font-sans">
-                  Operational Class: Heavy Infrastructure
-                </span>
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#D97706] uppercase tracking-widest">
+                <span className="w-8 h-0.5 bg-[#D97706]" />
+                Operational Class: Heavy Metallurgy
               </div>
 
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase text-[#46127B] leading-tight font-sans">
-                Forging Structural
-                <br />
-                <span className="text-[#03A58D]">Absolute Integrity.</span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold uppercase text-white font-heading leading-tight">
+                Forging Structural <br />
+                <span className="text-[#D97706]">Absolute Integrity.</span>
               </h2>
 
-              <p className="text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed font-sans">
-                Sunlight Forge & Fitting constructs high-yield component
-                architectures engineered exclusively for high-pressure,
-                severe-temperature environments. We cross-verify metallurgical
-                structures to guarantee systemic endurance across global
-                distribution networks.
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Sunlight Forge & Fitting constructs high-yield component architectures engineered exclusively for high-pressure, severe-temperature environments. We cross-verify metallurgical structures to guarantee systemic endurance across global distribution networks.
               </p>
 
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4 pt-2 sm:pt-4">
-                <div className="text-center p-2 sm:p-3 md:p-4 bg-slate-50 rounded-lg sm:rounded-xl border border-slate-100">
-                  <p className="text-lg sm:text-xl md:text-2xl font-black text-[#03A58D] font-sans">
-                    100%
-                  </p>
-                  <p className="text-[8px] sm:text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-slate-500 font-sans">
-                    Ultrasonic Tested
-                  </p>
+              <div className="grid grid-cols-3 gap-4 pt-2">
+                <div className="bg-[#151B26]/80 p-4 rounded-xl border border-white/10 text-center">
+                  <p className="text-xl sm:text-2xl font-black text-[#F59E0B] font-heading">100%</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Ultrasonic Tested</p>
                 </div>
-                <div className="text-center p-2 sm:p-3 md:p-4 bg-slate-50 rounded-lg sm:rounded-xl border border-slate-100">
-                  <p className="text-lg sm:text-xl md:text-2xl font-black text-[#03A58D] font-sans">
-                    9001
-                  </p>
-                  <p className="text-[8px] sm:text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-slate-500 font-sans">
-                    ISO Certified
-                  </p>
+                <div className="bg-[#151B26]/80 p-4 rounded-xl border border-white/10 text-center">
+                  <p className="text-xl sm:text-2xl font-black text-[#F59E0B] font-heading">9001</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">ISO Certified</p>
                 </div>
-                <div className="text-center p-2 sm:p-3 md:p-4 bg-slate-50 rounded-lg sm:rounded-xl border border-slate-100">
-                  <p className="text-lg sm:text-xl md:text-2xl font-black text-[#03A58D] font-sans">
-                    Zero
-                  </p>
-                  <p className="text-[8px] sm:text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-slate-500 font-sans">
-                    Delamination Rate
-                  </p>
+                <div className="bg-[#151B26]/80 p-4 rounded-xl border border-white/10 text-center">
+                  <p className="text-xl sm:text-2xl font-black text-[#F59E0B] font-heading">Zero</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Delamination Rate</p>
                 </div>
               </div>
             </motion.div>
 
             <motion.div
-              initial="hidden"
-              whileInView="visible"
+              initial={{ opacity: 0, x: 40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               viewport={{ once: true }}
-              variants={fadeRight}
-              className="bg-gradient-to-br from-[#46127B] to-[#320D5A] rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden"
+              className="bg-gradient-to-br from-[#151B26] to-[#080B10] p-8 sm:p-10 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden"
             >
-              <div
-                className="absolute inset-0 opacity-5 pointer-events-none"
-                style={{
-                  backgroundImage: `
-                    linear-gradient(to right,#fff 1px,transparent 1px),
-                    linear-gradient(to bottom,#fff 1px,transparent 1px)
-                  `,
-                  backgroundSize: "32px 32px",
-                }}
-              />
+              <div className="absolute -right-10 -bottom-10 w-60 h-60 bg-[#D97706]/15 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="relative z-10 space-y-4 sm:space-y-6">
-                <div className="flex items-center gap-3">
-                  <span className="w-6 sm:w-8 h-0.5 bg-[#03A58D]"></span>
-                  <span className="text-[8px] sm:text-[10px] font-bold tracking-[0.15em] sm:tracking-[0.2em] text-[#03A58D] uppercase font-sans">
-                    Quality Management System
-                  </span>
+              <div className="space-y-6 relative z-10">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D97706]/15 text-[#F59E0B] text-xs font-bold uppercase tracking-wider">
+                  <ShieldCheck size={14} /> Quality Management System
                 </div>
 
-                <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tight font-sans">
-                  ISO 9001:2015 Certificate
+                <h3 className="text-2xl font-extrabold text-white uppercase font-heading">
+                  ISO 9001:2015 Certificate Compliance
                 </h3>
 
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
-                  Verifies our strict international compliance with
-                  high-integrity quality control, advanced manufacturing
-                  assessments, product reliability tracking, and raw material
-                  validation standards.
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Verifies our strict international compliance with high-integrity quality control, advanced manufacturing assessments, product reliability tracking, and raw material validation standards.
                 </p>
 
-                <div className="flex flex-wrap gap-4">
-                  <a
-                    href="/certifications"
-                    className="group inline-flex items-center gap-3 bg-gradient-to-r from-[#0056A6] to-[#03A58D] hover:from-[#004B84] hover:to-[#028773] text-white font-semibold px-5 py-3 rounded-xl shadow-md hover:shadow-xl transition-all duration-300"
+                <div className="pt-2">
+                  <Link
+                    to="/certifications"
+                    className="inline-flex items-center gap-3 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white text-xs font-extrabold uppercase tracking-widest transition-all duration-300 shadow-lg shadow-[#D97706]/20 border border-[#F59E0B]/30"
                   >
-                    <FileText
-                      size={20}
-                      className="transition-transform duration-300 group-hover:rotate-6"
-                    />
-                    <span>View Certificate</span>
-                    <span className="text-xs font-medium border border-white/30 rounded-full px-2 py-0.5">
-                      PDF
-                    </span>
-                  </a>
-                </div>
-
-                <div className="flex items-center gap-3 sm:gap-4 pt-2">
-                  <span className="flex items-center gap-1 text-[10px] sm:text-xs text-[#03A58D] font-bold uppercase tracking-wider font-sans">
-                    <CheckCircle size={12} className="sm:size-[14px]" />
-                    ISO Certified
-                  </span>
-                  <span className="w-px h-3 sm:h-4 bg-white/20"></span>
-                  <span className="flex items-center gap-1 text-[10px] sm:text-xs text-slate-400 font-bold uppercase tracking-wider font-sans">
-                    <ShieldCheck size={12} className="sm:size-[14px]" />
-                    Quality Assured
-                  </span>
+                    <FileText size={16} />
+                    <span>View ISO Certification</span>
+                  </Link>
                 </div>
               </div>
             </motion.div>
@@ -788,368 +465,103 @@ const Home = () => {
         </div>
       </section>
 
-      {/* =============================== */}
-      {/* PRODUCT CARDS SECTION */}
-      {/* =============================== */}
+      {/* PRODUCT CARDS */}
       <Cards />
 
-      {/* =============================== */}
-      {/* THIRD-PARTY INSPECTION AGENCIES - COLORFUL ON MOBILE */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#46127B] uppercase font-sans">
-                Quality Assurance Framework
-              </span>
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-[#46127B] font-sans">
-              Approved Third-Party
-              <br />
-              <span className="text-[#03A58D]">Inspection Agencies</span>
-            </h2>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto font-sans">
-              Our engineering components are universally verified and certified
-              by global metallurgical authorities.
-            </p>
+      {/* THIRD-PARTY INSPECTION AGENCIES MARQUEE */}
+      <section className="w-full py-16 bg-[#080B10] border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 text-center">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#D97706] uppercase tracking-widest mb-2">
+            Quality Verification Framework
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3 md:gap-4 mt-8 sm:mt-10 md:mt-12 max-w-6xl mx-auto">
-            {thirdPartyLogos.map((item, index) => (
-              <motion.div
-                key={item.id}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                transition={{ delay: index * 0.05 }}
-                className="group flex items-center justify-center p-3 sm:p-4 bg-white rounded-lg sm:rounded-xl border border-slate-200 shadow-sm hover:shadow-2xl hover:scale-105 hover:-translate-y-1 transition-all duration-300 ease-out cursor-pointer hover:bg-white"
-              >
-                <img
-                  src={item.logo}
-                  alt={item.name}
-                  className="w-full h-8 sm:h-10 md:h-12 object-contain opacity-100 group-hover:opacity-100 transition-all duration-300"
-                />
-              </motion.div>
-            ))}
-          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold uppercase text-white font-heading">
+            Approved Third-Party <span className="text-[#D97706]">Inspection Agencies</span>
+          </h2>
         </div>
+
+        <SafeMarquee speed={35} gradient={false} pauseOnHover={true}>
+          {thirdPartyLogos.map((item) => (
+            <div
+              key={item.id}
+              className="mx-4 p-4 w-40 sm:w-48 h-20 sm:h-24 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 flex items-center justify-center hover:border-[#D97706] transition-all duration-300 group cursor-pointer"
+            >
+              <img
+                src={item.logo}
+                alt={item.name}
+                loading="lazy"
+                decoding="async"
+                className="max-h-12 sm:max-h-14 w-auto object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300 transform group-hover:scale-105"
+              />
+            </div>
+          ))}
+        </SafeMarquee>
       </section>
 
-      {/* =============================== */}
-      {/* GLOBAL INDUSTRIAL CERTIFICATIONS */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 md:py-20 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#46127B] uppercase font-sans">
-                Quality Assurance Protocol
-              </span>
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-[#46127B] font-sans">
-              Global Industrial
-              <br />
-              <span className="text-[#03A58D]">Certifications</span>
-            </h2>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto font-sans">
-              Our commitment to zero-failure performance is backed by globally
-              recognized triple-standard certifications, ensuring absolute
-              compliance for high-integrity industrial environments.
-            </p>
-          </div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 mt-8 sm:mt-10 md:mt-12"
-          >
-            {[
-              {
-                title: "QMS 9001:2015",
-                description:
-                  "Ensuring consistent manufacturing precision and full material traceability across all alloy grades.",
-                icon: ShieldCheck,
-              },
-              {
-                title: "EMS 14001:2015",
-                description:
-                  "Strategic environmental management integrating sustainable practices into our production cycle.",
-                icon: Globe2,
-              },
-              {
-                title: "OHSMS 45001:2018",
-                description:
-                  "Occupational health and safety frameworks protecting our workforce in high-stakes manufacturing zones.",
-                icon: Users,
-              },
-            ].map((cert, index) => (
-              <motion.div
-                key={index}
-                variants={fadeUp}
-                className="bg-white rounded-xl sm:rounded-2xl p-6 sm:p-8 border border-slate-200 hover:border-[#03A58D]/40 transition-all duration-300 hover:shadow-lg group"
-              >
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-[#03A58D]/10 group-hover:bg-[#03A58D] transition-all duration-300 flex items-center justify-center mb-3 sm:mb-4">
-                  <cert.icon className="w-6 h-6 sm:w-7 sm:h-7 text-[#03A58D] group-hover:text-white transition-all duration-300" />
-                </div>
-                <h3 className="text-base sm:text-lg font-black text-[#46127B] uppercase font-sans">
-                  {cert.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed font-sans">
-                  {cert.description}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* =============================== */}
-      {/* STRATEGIC MANUFACTURER */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 md:py-20 bg-gradient-to-br from-[#46127B] to-[#320D5A] relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-5 pointer-events-none"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right,#fff 1px,transparent 1px),
-              linear-gradient(to bottom,#fff 1px,transparent 1px)
-            `,
-            backgroundSize: "48px 48px",
-          }}
-        />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#03A58D] uppercase font-sans">
-                Global Metallurgy Standards
-              </span>
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase text-white leading-tight font-sans">
-              Strategic Manufacturer of
-              <br />
-              <span className="text-[#03A58D]">High-Yield</span>
-            </h2>
-            <h3 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold uppercase text-slate-300 mt-2 font-sans">
-              Industrial Infrastructure Components
-            </h3>
-            <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-slate-300 max-w-3xl mx-auto leading-relaxed font-sans">
-              Sunlight Forge & Fitting commands systemic quality control over a
-              diverse inventory of critical pipeline configurations, forged
-              steel assemblies, structural fasteners, and heavy-duty plates.
-              Every production run delivers enhanced structural integrity and
-              precise chemical corrosion resistance.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mt-8 sm:mt-10 md:mt-12 max-w-5xl mx-auto">
-            {[
-              { label: "Quality Assurance", sub: "Global Quality Standards" },
-              { label: "Global Export", sub: "Worldwide Documentation" },
-              { label: "Traceability", sub: "100% Material Tracking" },
-              { label: "Wide Range", sub: "Pipes • Flanges • Fittings" },
-              { label: "Fast Delivery", sub: "Efficient Logistics" },
-              { label: "Technical Support", sub: "Engineering Assistance" },
-            ].map((item, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: index * 0.08 }}
-                viewport={{ once: true }}
-                className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-lg sm:rounded-xl p-3 sm:p-4 text-center hover:border-[#03A58D]/40 transition-all duration-300 hover:bg-white/10"
-              >
-                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#03A58D] mx-auto mb-1.5 sm:mb-2" />
-                <p className="text-[10px] sm:text-xs font-bold text-white uppercase font-sans">
-                  {item.label}
-                </p>
-                <p className="text-[8px] sm:text-[9px] text-slate-400 mt-0.5 font-sans">
-                  {item.sub}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =============================== */}
-      {/* INDUSTRIES WE ANCHOR - WITH IMAGES */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 md:py-20 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#46127B] uppercase font-sans">
-                Global Operational Footprint
-              </span>
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-[#46127B] font-sans">
-              Industries We
-              <br />
-              <span className="text-[#03A58D]">Anchor</span>
-            </h2>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto font-sans">
-              Delivering certified industrial components to mission-critical
-              sectors worldwide.
-            </p>
-          </div>
-
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 md:gap-6 mt-8 sm:mt-10 md:mt-12"
-          >
-            {industries.map((industry, index) => (
-              <motion.div
-                key={index}
-                variants={fadeUp}
-                transition={{ delay: index * 0.08 }}
-                className="group bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 hover:border-[#03A58D] hover:shadow-xl transition-all duration-300 hover:-translate-y-2 cursor-pointer"
-              >
-                <div className="relative w-full h-32 sm:h-45 overflow-hidden">
-                  <img
-                    src={industry.image}
-                    alt={industry.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#46127B]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 opacity-0 group-hover:opacity-100">
-                    <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider font-sans">
-                      Industry Sector
-                    </p>
-                  </div>
-                </div>
-                <div className="px-2 py-2 sm:p-5 flex  group-hover:bg-[#46127B]">
-                  <h3 className="sm:text-sm font-bold text-[#46127B] uppercase group-hover:text-[#03A58D] transition-colors font-sans">
-                    {industry.name}
-                  </h3>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* =============================== */}
       {/* PARTNERS MARQUEE */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 bg-white border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-6 sm:mb-8 md:mb-10">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#46127B] uppercase font-sans">
-                Trusted Partners
-              </span>
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-[#46127B] font-sans">
-              Our <span className="text-[#03A58D]">Partners</span>
-            </h2>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto font-sans">
-              We collaborate with industry leaders to deliver exceptional value
-              to our clients.
-            </p>
+      <section className="w-full py-16 bg-[#0E121A]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 text-center">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#EA580C] uppercase tracking-widest mb-2">
+            Strategic Industrial Network
           </div>
-
-          {/* Infinite Moving Partners */}
-          <div className="relative overflow-hidden">
-            <div className="animate-partners-marquee flex items-center gap-6 sm:gap-8 md:gap-12 w-max">
-              {/* First set of partners */}
-              {partners.map((partner, index) => (
-                <div
-                  key={`first-${index}`}
-                  className="flex-shrink-0 w-32 sm:w-40 md:w-48 h-16 sm:h-20 md:h-24 bg-slate-50 rounded-lg sm:rounded-xl border border-slate-200 flex items-center justify-center p-2 sm:p-3 md:p-4 hover:border-[#03A58D] transition-all duration-300 hover:shadow-md"
-                >
-                  <img
-                    src={partner}
-                    alt={`Partner ${index + 1}`}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              ))}
-              {/* Duplicate set for seamless loop */}
-              {partners.map((partner, index) => (
-                <div
-                  key={`second-${index}`}
-                  className="flex-shrink-0 w-32 sm:w-40 md:w-48 h-16 sm:h-20 md:h-24 bg-slate-50 rounded-lg sm:rounded-xl border border-slate-200 flex items-center justify-center p-2 sm:p-3 md:p-4 hover:border-[#03A58D] transition-all duration-300 hover:shadow-md"
-                >
-                  <img
-                    src={partner}
-                    alt={`Partner ${index + 1}`}
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold uppercase text-white font-heading">
+            Our <span className="text-[#EA580C]">Partners</span>
+          </h2>
         </div>
+
+        <SafeMarquee speed={30} direction="right" gradient={false} pauseOnHover={true}>
+          {partners.map((partner, idx) => (
+            <div
+              key={idx}
+              className="mx-4 p-3 w-40 sm:w-48 h-20 bg-white/5 rounded-2xl border border-white/10 flex items-center justify-center hover:border-[#EA580C] transition-all duration-300 group cursor-pointer"
+            >
+              <img
+                src={partner}
+                alt={`Partner ${idx + 1}`}
+                loading="lazy"
+                decoding="async"
+                className="max-h-12 w-auto object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300"
+              />
+            </div>
+          ))}
+        </SafeMarquee>
       </section>
 
-      {/* =============================== */}
       {/* SERVICES */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 md:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#46127B] uppercase font-sans">
-                Our Services
-              </span>
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
+      <section className="w-full py-20 bg-[#080B10] relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#D97706] uppercase tracking-widest mb-3">
+              Engineering Services & Manufacturing Capabilities
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-[#46127B] font-sans">
-              Engineering
-              <br />
-              <span className="text-[#03A58D]">Excellence</span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold uppercase text-white font-heading">
+              Engineering <span className="text-[#D97706]">Excellence</span>
             </h2>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto font-sans">
-              Precision manufacturing backed by technical expertise, rigorous
-              inspection, and complete supply-chain transparency.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 md:gap-6 mt-8 sm:mt-10 md:mt-12">
-            {services.map((service, index) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {services.map((service, idx) => {
               const Icon = service.icon;
               return (
                 <motion.div
-                  key={index}
+                  key={idx}
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  transition={{ duration: 0.8, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
                   viewport={{ once: true }}
-                  className="bg-slate-50 rounded-xl sm:rounded-2xl p-6 sm:p-8 border border-slate-200 hover:border-[#03A58D]/40 transition-all duration-300 hover:shadow-lg group"
+                  className="bg-[#151B26]/70 p-8 rounded-2xl border border-white/10 hover:border-[#D97706]/60 hover:shadow-xl transition-all duration-300 group"
                 >
-                  <div className="flex items-start gap-3 sm:gap-4">
-                    <div className="flex-shrink-0">
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-xl bg-[#46127B] flex items-center justify-center group-hover:bg-[#03A58D] transition-all duration-300">
-                        <span className="text-base sm:text-lg font-black text-white group-hover:text-white transition-all duration-300 font-sans">
-                          {service.number}
-                        </span>
-                      </div>
-                      <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#03A58D] mt-2 mx-auto" />
+                  <div className="flex items-start gap-5">
+                    <div className="w-14 h-14 rounded-xl bg-[#D97706]/15 group-hover:bg-[#D97706] flex items-center justify-center text-[#F59E0B] group-hover:text-white transition-all duration-300 flex-shrink-0">
+                      <Icon size={26} />
                     </div>
                     <div>
-                      <h3 className="text-base sm:text-lg font-black text-[#46127B] uppercase font-sans">
+                      <div className="text-xs font-extrabold text-[#D97706] uppercase tracking-widest mb-1">
+                        Service Line {service.number}
+                      </div>
+                      <h3 className="text-lg font-extrabold text-white uppercase font-heading group-hover:text-[#F59E0B] transition-colors">
                         {service.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed font-sans">
+                      <p className="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
                         {service.description}
                       </p>
                     </div>
@@ -1161,337 +573,189 @@ const Home = () => {
         </div>
       </section>
 
-      {/* =============================== */}
-      {/* GLOBAL FOOTPRINT & DOMESTIC REACH */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 md:py-20 bg-gradient-to-br from-[#46127B] to-[#320D5A] relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-5 pointer-events-none"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right,#fff 1px,transparent 1px),
-              linear-gradient(to bottom,#fff 1px,transparent 1px)
-            `,
-            backgroundSize: "48px 48px",
-          }}
-        />
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 md:gap-6 mt-8 sm:mt-10 md:mt-12 max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
-            className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center hover:border-[#03A58D]/40 transition-all duration-300"
-          >
-            <Globe2 className="w-6 h-6 sm:w-8 sm:h-8 text-[#03A58D] mx-auto mb-1.5 sm:mb-2" />
-            <p className="text-xl sm:text-2xl md:text-3xl font-black text-white font-sans">
-              <AnimatedNumber target="50" suffix="+" />
-            </p>
-            <p className="text-[8px] sm:text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
-              Export Countries
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            viewport={{ once: true }}
-            className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center hover:border-[#03A58D]/40 transition-all duration-300"
-          >
-            <MapPin className="w-6 h-6 sm:w-8 sm:h-8 text-[#03A58D] mx-auto mb-1.5 sm:mb-2" />
-            <p className="text-xl sm:text-2xl md:text-3xl font-black text-white font-sans">
-              <AnimatedNumber target="100" suffix="+" />
-            </p>
-            <p className="text-[8px] sm:text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
-              Domestic Hubs
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center hover:border-[#03A58D]/40 transition-all duration-300"
-          >
-            <Clock3 className="w-6 h-6 sm:w-8 sm:h-8 text-[#03A58D] mx-auto mb-1.5 sm:mb-2" />
-            <p className="text-xl sm:text-2xl md:text-3xl font-black text-white font-sans">
-              <AnimatedNumber target="12" />
-            </p>
-            <p className="text-[8px] sm:text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
-              Hours Response
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            viewport={{ once: true }}
-            className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-center hover:border-[#03A58D]/40 transition-all duration-300"
-          >
-            <ShieldCheck className="w-6 h-6 sm:w-8 sm:h-8 text-[#03A58D] mx-auto mb-1.5 sm:mb-2" />
-            <p className="text-xl sm:text-2xl md:text-3xl font-black text-white font-sans">
-              <AnimatedNumber target="100" suffix="%" />
-            </p>
-            <p className="text-[8px] sm:text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-slate-400 font-sans">
-              Quality Assured
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* =============================== */}
-      {/* NATIONAL INFRASTRUCTURE SUPPORT */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-6 sm:mb-8 md:mb-10">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#46127B] uppercase font-sans">
-                National Infrastructure Support
-              </span>
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
+      {/* INDUSTRIES */}
+      <section className="w-full py-20 bg-[#0E121A] border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#F59E0B] uppercase tracking-widest mb-3">
+              Mission Critical Sectors
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-[#46127B] font-sans">
-              Strategic Domestic
-              <br />
-              <span className="text-[#03A58D]">Supply</span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold uppercase text-white font-heading">
+              Industries We <span className="text-[#D97706]">Anchor</span>
             </h2>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto font-sans">
-              Sunlight Forge & Fitting serves as a critical material partner for
-              India's premier industrial hubs, delivering high-integrity alloys
-              for zero-failure performance.
-            </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 md:gap-4 max-w-7xl mx-auto">
-            {domesticCities.map((city, index) => (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {industries.map((ind, idx) => (
               <motion.div
-                key={city}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{
-                  duration: 0.35,
-                  delay: (index % 10) * 0.04,
-                }}
+                key={idx}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
                 viewport={{ once: true }}
-                className="group flex items-center gap-2 sm:gap-3 rounded-full bg-white border border-slate-200 px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-3 shadow-sm hover:shadow-lg hover:border-[#03A58D] hover:bg-[#03A58D]/5 transition-all duration-300 cursor-pointer"
+                className="group relative bg-[#151B26]/70 rounded-2xl overflow-hidden border border-white/10 hover:border-[#D97706] transition-all duration-300 hover:-translate-y-2 cursor-pointer"
               >
-                <div className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-full bg-[#46127B]/10 flex items-center justify-center group-hover:bg-[#03A58D]/15 transition-all">
-                  <MapPin
-                    size={12}
-                    className="sm:size-[14px] md:size-[16px] text-[#46127B] group-hover:text-[#03A58D]"
+                <div className="w-full h-40 overflow-hidden bg-[#080B10]">
+                  <img
+                    src={ind.image}
+                    alt={ind.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500 opacity-80 group-hover:opacity-100"
                   />
                 </div>
-
-                <span className="text-[10px] sm:text-xs md:text-sm font-medium text-slate-700 group-hover:text-[#46127B] font-sans">
-                  {city}
-                </span>
+                <div className="p-4 bg-[#080B10]/90 border-t border-white/5">
+                  <h3 className="text-sm font-extrabold text-white uppercase font-heading group-hover:text-[#F59E0B] transition-colors">
+                    {ind.name}
+                  </h3>
+                </div>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* =============================== */}
-      {/* INTERNATIONAL EXPORT NETWORK */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-6 sm:mb-8 md:mb-10">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#46127B] uppercase font-sans">
-                Global Trade Authority
-              </span>
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
+      {/* DOMESTIC & EXPORT FOOTPRINT */}
+      <section className="w-full py-20 bg-[#080B10] relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#D97706] uppercase tracking-widest mb-3">
+              National Infrastructure Supply Network
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-[#46127B] font-sans">
-              International
-              <br />
-              <span className="text-[#03A58D]">Export Network</span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold uppercase text-white font-heading">
+              Strategic Domestic <span className="text-[#D97706]">Supply</span>
             </h2>
-            <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-500 max-w-2xl mx-auto font-sans">
-              As a premier ISO Certified manufacturer, Sunlight Forge & Fitting
-              maintains a high-velocity export corridor, delivering
-              precision-engineered piping solutions to over 50 countries
-              worldwide.
-            </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 gap-2 sm:gap-3 md:gap-4 max-w-7xl mx-auto">
-            {Object.keys(countryCodes).map((country, index) => (
-              <motion.div
-                key={country}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: (index % 10) * 0.04 }}
-                viewport={{ once: true }}
-                className="group flex items-center gap-2 sm:gap-3 bg-white rounded-lg sm:rounded-xl border border-slate-200 px-2 sm:px-3 py-2 sm:py-3 shadow-sm hover:shadow-lg hover:border-[#03A58D] transition-all duration-300"
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 max-w-6xl mx-auto">
+            {domesticCities.map((city) => (
+              <div
+                key={city}
+                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 border border-white/5 hover:border-[#D97706]/50 hover:bg-[#D97706]/10 transition-colors duration-200 cursor-pointer group"
               >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-lg bg-slate-100 flex items-center justify-center">
-                  <span
-                    className={`fi fi-${countryCodes[country]} text-xl sm:text-2xl`}
-                  ></span>
-                </div>
+                <MapPin size={13} className="text-[#D97706] group-hover:text-[#F59E0B] flex-shrink-0" />
+                <span className="text-xs font-medium text-slate-300 group-hover:text-white truncate">{city}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      {/* EXPORT NETWORK */}
+      <section className="w-full py-20 bg-[#0E121A] border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#EA580C] uppercase tracking-widest mb-3">
+              Global Trade Authority
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold uppercase text-white font-heading">
+              International <span className="text-[#EA580C]">Export Network</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 max-w-6xl mx-auto">
+            {Object.keys(countryCodes).map((country) => (
+              <div
+                key={country}
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-white/5 border border-white/5 hover:border-[#EA580C]/50 hover:bg-white/10 transition-colors duration-200"
+              >
+                <span className={`fi fi-${countryCodes[country]} text-lg rounded-sm shadow-sm`} />
+                <span className="text-xs font-semibold text-slate-300 truncate">{country}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* TESTIMONIALS */}
+      <section className="w-full py-20 bg-[#080B10]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#D97706] uppercase tracking-widest mb-3">
+              Market Trust & Field Testimonials
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-extrabold uppercase text-white font-heading">
+              Industrial <span className="text-[#D97706]">Impact</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {testimonials.map((t, idx) => (
+              <div
+                key={idx}
+                className="bg-[#151B26]/70 p-8 rounded-2xl border border-white/10 hover:border-[#D97706]/50 transition-colors duration-300 flex flex-col justify-between"
+              >
                 <div>
-                  <h3 className="text-[10px] sm:text-xs md:text-sm font-semibold text-[#46127B] leading-tight font-sans">
-                    {country}
-                  </h3>
-
-                  <p className="text-[8px] sm:text-[9px] md:text-[10px] uppercase tracking-wider text-slate-500 font-sans">
-                    Export
+                  <div className="flex items-center gap-1 text-[#EA580C] mb-4">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} size={14} className="fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-300 italic leading-relaxed">
+                    "{t.quote}"
                   </p>
                 </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =============================== */}
-      {/* TESTIMONIALS */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 md:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-              <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#46127B] uppercase font-sans">
-                Market Trust
-              </span>
-              <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase text-[#46127B] font-sans">
-              Industrial
-              <br />
-              <span className="text-[#03A58D]">Impact</span>
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 md:gap-6 mt-8 sm:mt-10 md:mt-12">
-            {testimonials.map((testimonial, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
-                className="bg-slate-50 rounded-xl sm:rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
-              >
-                <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-[#46127B] flex items-center justify-center text-white font-black text-base sm:text-lg md:text-xl font-sans">
-                    {testimonial.initials}
+                <div className="flex items-center gap-3 pt-6 mt-6 border-t border-white/5">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[#D97706] to-[#EA580C] flex items-center justify-center font-extrabold text-white text-xs shadow-md">
+                    {t.initials}
                   </div>
                   <div>
-                    <p className="font-bold text-[#46127B] text-xs sm:text-sm font-sans">
-                      {testimonial.author}
-                    </p>
-                    <p className="text-[10px] sm:text-xs text-[#03A58D] font-medium font-sans">
-                      {testimonial.role}
-                    </p>
+                    <p className="text-xs font-bold text-white uppercase">{t.author}</p>
+                    <p className="text-[10px] text-[#F59E0B] font-medium">{t.role}</p>
                   </div>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed italic font-sans">
-                  "{testimonial.quote}"
-                </p>
-                <div className="mt-3 sm:mt-4 flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <svg
-                      key={i}
-                      className="w-3 h-3 sm:w-4 sm:h-4 text-[#03A58D] fill-current"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
-                    </svg>
-                  ))}
-                </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* =============================== */}
-      {/* CTA SECTION */}
-      {/* =============================== */}
-      <section className="w-full py-12 sm:py-16 md:py-20 bg-gradient-to-br from-[#46127B] to-[#320D5A] relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-5 pointer-events-none"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right,#fff 1px,transparent 1px),
-              linear-gradient(to bottom,#fff 1px,transparent 1px)
-            `,
-            backgroundSize: "48px 48px",
-          }}
-        />
-
+      {/* ENTERPRISE CTA */}
+      <section className="w-full py-20 bg-gradient-to-br from-[#0E121A] via-[#151B26] to-[#080B10] border-t border-white/10 relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#D97706]/10 rounded-full blur-[140px] pointer-events-none" />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
-          <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-            <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-            <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] sm:tracking-[0.25em] text-[#03A58D] uppercase font-sans">
-              Get In Touch
-            </span>
-            <span className="w-8 sm:w-10 h-0.5 bg-[#03A58D]"></span>
-          </div>
-
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black uppercase text-white leading-tight font-sans">
-            Ready to Build Your
-            <br />
-            <span className="text-[#03A58D]">Industrial Infrastructure?</span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase text-white font-heading leading-tight">
+            Ready to Build Your <br />
+            <span className="text-[#D97706]">Industrial Infrastructure?</span>
           </h2>
-
-          <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto font-sans">
-            Connect with our team of metallurgical experts for certified
-            components, technical support, and global supply chain solutions.
+          <p className="mt-4 text-sm sm:text-base text-slate-300 font-medium max-w-xl mx-auto">
+            Connect with our team of metallurgical experts for certified components, technical support, and global supply chain solutions.
           </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-6 sm:mt-8">
+          <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 bg-[#03A58D] hover:bg-[#028773] text-white font-bold text-xs sm:text-sm md:text-base px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-3.5 rounded-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#03A58D]/25 font-sans"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white font-extrabold text-xs uppercase tracking-widest transition-transform hover:scale-105 shadow-xl shadow-[#D97706]/25 border border-[#F59E0B]/30"
             >
-              Request a Quote
-              <ArrowRight size={16} className="sm:size-[18px]" />
+              <span>Request Quote Now</span>
+              <ArrowRight size={16} />
             </Link>
             <Link
               to="/products"
-              className="inline-flex items-center gap-2 border-2 border-white/30 hover:border-white text-white font-semibold text-xs sm:text-sm md:text-base px-4 sm:px-6 md:px-8 py-2.5 sm:py-3 md:py-3.5 rounded-xl transition-all duration-300 hover:bg-white/10 font-sans"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border border-white/20 text-white font-extrabold text-xs uppercase tracking-widest hover:bg-white/10 transition-colors backdrop-blur-md"
             >
-              Explore Products
+              <span>Browse Catalog</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* =============================== */}
-      {/* FLOATING WHATSAPP & CALL BUTTONS */}
-      {/* =============================== */}
-      <div className="fixed bottom-4 sm:bottom-6 md:bottom-8 right-3 sm:right-4 md:right-6 z-50 flex flex-col gap-2 sm:gap-3 md:gap-4">
-        {/* WhatsApp Button */}
+      {/* FLOATING ACTIONS */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-3">
         <a
           href="https://wa.me/919636901159"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 items-center justify-center rounded-full bg-green-500 shadow-lg hover:bg-green-600 hover:scale-110 transition-all duration-300 shadow-green-500/40"
-          aria-label="Contact us on WhatsApp"
+          className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform shadow-emerald-500/40"
+          aria-label="WhatsApp"
         >
-          <IoLogoWhatsapp className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 text-white" />
+          <IoLogoWhatsapp size={24} />
         </a>
-
-        {/* Call Button */}
         <a
           href="tel:+919636901159"
-          className="flex h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 items-center justify-center rounded-full bg-blue-500 shadow-lg hover:bg-[#053769] hover:scale-110 transition-all duration-300 shadow-[#46127B]/40"
-          aria-label="Call us"
+          className="w-12 h-12 rounded-full bg-[#D97706] text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform shadow-[#D97706]/40"
+          aria-label="Call"
         >
-          <IoIosCall className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7 text-white" />
+          <IoIosCall size={24} />
         </a>
       </div>
     </>

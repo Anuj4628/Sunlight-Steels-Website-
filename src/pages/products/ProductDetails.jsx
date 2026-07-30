@@ -9,11 +9,14 @@ import {
   Mail,
   ArrowLeft,
   Check,
-  PhoneCall, // Added PhoneCall
+  PhoneCall,
+  ShieldCheck,
+  Send,
+  X,
+  FileText,
 } from "lucide-react";
-import { MdOutlineWhatsapp } from "react-icons/md"; // Added WhatsApp icon
+import { MdOutlineWhatsapp } from "react-icons/md";
 import { getCategoryBySlug } from "../../data/productCategories";
-// FIX: Import from the correct location
 import productDetailsMap from "../../components/productdetails/index";
 
 const ProductDetails = () => {
@@ -23,6 +26,7 @@ const ProductDetails = () => {
   const [parentCategory, setParentCategory] = useState(null);
   const [categoryData, setCategoryData] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
+  const [showRfqModal, setShowRfqModal] = useState(false);
 
   const contactDetails = {
     phone: "+91 96369 01159",
@@ -30,63 +34,21 @@ const ProductDetails = () => {
     company: "Sunlight Forge & Fitting Pvt. Ltd.",
   };
 
-  // Floating button styles
-  const floatingStyles = {
-    container: {
-      position: "fixed",
-      bottom: "30px",
-      right: "30px",
-      display: "flex",
-      flexDirection: "column",
-      gap: "12px",
-      zIndex: 9999,
-    },
-    button: {
-      width: "56px",
-      height: "56px",
-      borderRadius: "50%",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      boxShadow: "0 4px 15px rgba(0,0,0,0.3)",
-      transition: "all 0.3s ease",
-      cursor: "pointer",
-      border: "none",
-      textDecoration: "none",
-      color: "white",
-      fontSize: "24px",
-    },
-    call: {
-      backgroundColor: "blue",
-    },
-    whatsapp: {
-      backgroundColor: "#25D366",
-    },
-  };
-
   useEffect(() => {
     window.scrollTo(0, 0);
-    console.log("Category from URL:", category);
-    console.log("Slug from URL:", slug);
-
     const data = getCategoryBySlug(category);
-    console.log("Category Data:", data);
     setCategoryData(data);
 
     if (data) {
-      // If category is a simple array (like sheets-plates)
       if (Array.isArray(data)) {
         const foundProduct = data.find((item) => item.slug === slug);
-        console.log("Found Product (Simple Array):", foundProduct);
         if (foundProduct) {
           setProduct(foundProduct);
-          const related = data.filter((item) => item.slug !== slug);
-          setRelatedProducts(related.slice(0, 4));
+          setRelatedProducts(data.filter((item) => item.slug !== slug).slice(0, 4));
         }
         return;
       }
 
-      // Complex category with nested types (like pipes-tubes)
       if (data.categories) {
         let foundProduct = null;
         let foundParent = null;
@@ -102,153 +64,108 @@ const ProductDetails = () => {
           }
         }
 
-        console.log("Found Product (Complex):", foundProduct);
-        console.log("Found Parent:", foundParent);
-
         setProduct(foundProduct);
         setParentCategory(foundParent);
 
         if (foundParent && foundParent.types) {
-          const related = foundParent.types.filter((t) => t.slug !== slug);
-          setRelatedProducts(related.slice(0, 4));
+          setRelatedProducts(foundParent.types.filter((t) => t.slug !== slug).slice(0, 4));
         }
       }
     }
   }, [category, slug]);
 
-  // Check if we have a specialized component for this slug
   const SpecializedComponent = productDetailsMap[slug];
-  console.log("Specialized Component:", SpecializedComponent);
 
-  // If we have a specialized component, render it
   if (SpecializedComponent) {
-    console.log("Rendering specialized component for:", slug);
     return <SpecializedComponent />;
   }
 
-  // If no product found, show not found
   if (!product) {
     return (
-      <div className="container mx-auto px-4 py-20 text-center">
-        <div className="bg-white rounded-lg shadow-lg p-8 max-w-md mx-auto">
-          <Package className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">
-            Product Not Found
-          </h2>
-          <p className="text-gray-600 mb-4">
-            Product "{slug}" not found in category "{category}".
-          </p>
+      <div className="bg-[#080B10] min-h-screen py-20 flex items-center justify-center text-slate-100 font-sans">
+        <div className="bg-[#151B26]/80 backdrop-blur-md rounded-3xl p-8 max-w-md w-full border border-white/10 text-center">
+          <Package className="w-16 h-16 text-[#D97706] mx-auto mb-4" />
+          <h2 className="text-2xl font-bold uppercase font-heading mb-2">Product Not Found</h2>
+          <p className="text-slate-400 text-xs mb-6">Product "{slug}" not found in category "{category}".</p>
           <button
             onClick={() => navigate(-1)}
-            className="inline-block bg-[#46127B] text-white px-6 py-3 rounded-lg hover:bg-[#46127B]/90"
+            className="inline-block bg-gradient-to-r from-[#D97706] to-[#EA580C] text-white px-6 py-3 rounded-xl font-extrabold text-xs uppercase tracking-widest hover:from-[#EA580C] hover:to-[#D97706] shadow-lg shadow-[#D97706]/20 border border-[#F59E0B]/30"
           >
-            Go Back
+            Return to Catalogue
           </button>
         </div>
       </div>
     );
   }
 
-  // Default product detail view
   return (
-    <div className="bg-gray-50 min-h-screen py-8">
-      <div className="container mx-auto px-4">
-        {/* Back Button */}
-        <div className="mb-4">
+    <div className="bg-[#080B10] min-h-screen py-10 text-slate-100 font-sans relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Navigation Top */}
+        <div className="flex items-center justify-between mb-6">
           <button
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-[#46127B] text-white rounded-lg hover:bg-[#46127B]/90 transition-all duration-200 shadow-md hover:shadow-lg"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#151B26] border border-white/10 text-xs font-bold uppercase tracking-wider text-slate-200 rounded-xl hover:bg-white/10"
           >
-            <ArrowLeft size={18} />
-            Back
+            <ArrowLeft size={16} /> Back
           </button>
+
+          <nav className="flex items-center gap-2 text-xs bg-[#151B26]/60 px-4 py-2 rounded-xl border border-white/10 text-slate-400">
+            <Link to="/" className="hover:text-white"><Home size={14} /></Link>
+            <ChevronRight size={14} />
+            <Link to="/products" className="hover:text-white">Products</Link>
+            <ChevronRight size={14} />
+            <Link to={`/products/${category}`} className="hover:text-white">{categoryData?.name || category}</Link>
+            <ChevronRight size={14} />
+            <span className="text-[#F59E0B] font-bold">{product.title}</span>
+          </nav>
         </div>
 
-        {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm mb-6 bg-white p-3 rounded-lg shadow-sm flex-wrap">
-          <Link to="/" className="text-gray-500 hover:text-[#46127B]">
-            <Home size={16} className="inline" />
-          </Link>
-          <ChevronRight size={14} className="text-gray-400" />
-          <Link to="/products" className="text-gray-500 hover:text-[#46127B]">
-            Products
-          </Link>
-          <ChevronRight size={14} className="text-gray-400" />
-          <Link
-            to={`/products/${category}`}
-            className="text-gray-500 hover:text-[#46127B]"
-          >
-            {categoryData?.name || category}
-          </Link>
-          <ChevronRight size={14} className="text-gray-400" />
-          <span className="text-[#46127B] font-medium">{product.title}</span>
-        </nav>
-
-        {/* Product Image */}
-        <div className="mb-8 bg-white rounded-2xl p-4 border border-slate-200">
-          <div className="flex justify-center">
-            <img
-              src={product.image}
-              alt={product.title}
-              className="w-full max-w-2xl h-auto object-contain rounded-lg"
-            />
+        {/* Product Container */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+          <div className="lg:col-span-6 bg-[#151B26]/60 p-6 rounded-3xl border border-white/10 flex items-center justify-center">
+            <img src={product.image} alt={product.title} className="w-full max-h-[420px] object-cover rounded-2xl" />
           </div>
-        </div>
 
-        {/* Product Main Details */}
-        <div className="bg-white rounded-lg shadow-lg overflow-hidden mb-8">
-          <div className="p-8">
-            <div className="mb-4">
-              {parentCategory && (
-                <span className="text-sm text-[#46127B] font-medium bg-[#46127B]/10 px-3 py-1 rounded-full">
-                  {parentCategory.title}
-                </span>
-              )}
-              <h1 className="text-3xl font-bold text-gray-800 mt-3 mb-2">
+          <div className="lg:col-span-6 bg-[#151B26]/60 p-8 rounded-3xl border border-white/10 flex flex-col justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D97706]/15 text-[#F59E0B] text-[10px] font-extrabold uppercase tracking-widest mb-4">
+                <ShieldCheck size={12} /> ASTM / ASME Grade Specification
+              </div>
+              <h1 className="text-3xl font-extrabold uppercase font-heading text-white mb-4">
                 {product.title}
               </h1>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                {product.shortDescription || product.description}
+              </p>
+
+              {product.specs && product.specs.length > 0 && (
+                <div className="space-y-2 mb-8">
+                  <h3 className="text-xs font-bold text-[#D97706] uppercase tracking-wider">Metallurgical Features</h3>
+                  <div className="grid grid-cols-1 gap-2">
+                    {product.specs.map((spec, idx) => (
+                      <div key={idx} className="flex items-center gap-2 text-xs text-slate-300">
+                        <Check size={14} className="text-[#D97706]" />
+                        <span>{spec}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <p className="text-gray-600 leading-relaxed mb-6">
-              {product.shortDescription || product.description}
-            </p>
-
-            {product.specs && product.specs.length > 0 && (
-              <div className="mb-6">
-                <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">
-                  Specifications
-                </h3>
-                <ul className="space-y-2">
-                  {product.specs.map((spec, index) => (
-                    <li
-                      key={index}
-                      className="flex items-start gap-2 text-gray-700"
-                    >
-                      <Check
-                        size={16}
-                        className="text-[#46127B] mt-0.5 flex-shrink-0"
-                      />
-                      <span>{spec}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-3 mt-6">
+            <div className="pt-6 border-t border-white/5 flex flex-wrap gap-4">
+              <button
+                onClick={() => setShowRfqModal(true)}
+                className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white font-extrabold text-xs uppercase tracking-widest transition-all shadow-lg shadow-[#D97706]/20 border border-[#F59E0B]/30 flex items-center justify-center gap-2"
+              >
+                <FileText size={16} /> Request RFQ Quote
+              </button>
               <a
                 href={`tel:${contactDetails.phone}`}
-                className="flex items-center gap-2 bg-[#46127B] text-white px-6 py-3 rounded-lg hover:bg-[#46127B]/90 transition-colors"
+                className="px-6 py-3.5 rounded-xl bg-white/5 border border-white/10 text-white font-bold text-xs uppercase tracking-widest hover:bg-white/10 flex items-center gap-2"
               >
-                <Phone size={18} />
-                Call Now
-              </a>
-              <a
-                href={`mailto:${contactDetails.email}`}
-                className="flex items-center gap-2 border-2 border-[#46127B] text-[#46127B] px-6 py-3 rounded-lg hover:bg-[#46127B] hover:text-white transition-colors"
-              >
-                <Mail size={18} />
-                Email Inquiry
+                <Phone size={16} /> Direct Call
               </a>
             </div>
           </div>
@@ -256,90 +173,83 @@ const ProductDetails = () => {
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
-          <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
-            <h3 className="text-xl font-bold text-gray-800 mb-4">
-              Related Products
-            </h3>
+          <div className="bg-[#151B26]/60 p-8 rounded-3xl border border-white/10 mb-12">
+            <h3 className="text-lg font-extrabold uppercase font-heading text-white mb-6">Related Heavy Components</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              {relatedProducts.map((related) => (
+              {relatedProducts.map((rel) => (
                 <Link
-                  key={related.id}
-                  to={`/products/${category}/${related.slug}`}
-                  className="group block bg-gray-50 rounded-lg p-4 hover:bg-green-100 hover:border-[#66BB6A] border-2 border-transparent transition-all duration-300"
+                  key={rel.id}
+                  to={`/products/${category}/${rel.slug}`}
+                  className="bg-[#080B10] p-4 rounded-2xl border border-white/5 hover:border-[#D97706] transition-all flex flex-col justify-between"
                 >
-                  {related.image && (
-                    <img
-                      src={related.image}
-                      alt={related.title}
-                      className="w-full h-24 object-cover rounded-lg mb-2"
-                    />
-                  )}
-                  <h4 className="font-medium text-gray-800 group-hover:text-[#4A148C]">
-                    {related.title}
-                  </h4>
-                  <div className="mt-2 text-[#46127B] group-hover:text-[#66BB6A] text-sm font-medium">
-                    View Details →
-                  </div>
+                  <h4 className="text-xs font-bold text-white uppercase font-heading line-clamp-1">{rel.title}</h4>
+                  <span className="text-[10px] font-bold text-[#D97706] mt-3 block">View Specs →</span>
                 </Link>
               ))}
             </div>
           </div>
         )}
-
-        {/* Contact Section */}
-        <div className="mt-8 bg-gradient-to-r from-[#46127B] to-[#03A58D] rounded-lg p-6 text-white text-center">
-          <h3 className="text-xl font-bold mb-2">Need More Information?</h3>
-          <p className="text-white/90 mb-4">
-            Contact our team for detailed technical specifications and custom
-            requirements
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <a
-              href={`tel:${contactDetails.phone}`}
-              className="bg-white text-[#46127B] px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
-            >
-              <Phone size={18} className="inline mr-2" />
-              Call Now
-            </a>
-            <a
-              href={`mailto:${contactDetails.email}`}
-              className="bg-transparent border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white/10 transition-colors"
-            >
-              <Mail size={18} className="inline mr-2" />
-              Email Us
-            </a>
-          </div>
-        </div>
       </div>
 
-      {/* ===== FLOATING CALL AND WHATSAPP BUTTONS ===== */}
-      <div style={floatingStyles.container}>
-        {/* Call Button */}
+      {/* RFQ MODAL */}
+      {showRfqModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#080B10] border border-white/10 rounded-3xl p-8 max-w-lg w-full relative">
+            <button
+              onClick={() => setShowRfqModal(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-white"
+            >
+              <X size={20} />
+            </button>
+            <h3 className="text-2xl font-extrabold text-white uppercase font-heading mb-2">Request Quote (RFQ)</h3>
+            <p className="text-xs text-slate-400 mb-6">Product: {product.title}</p>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const subject = `RFQ Inquiry: ${product.title}`;
+                const body = `Inquiry regarding ${product.title}.\nPhone: ${contactDetails.phone}`;
+                window.location.href = `mailto:${contactDetails.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                setShowRfqModal(false);
+              }}
+              className="space-y-4 text-xs"
+            >
+              <div>
+                <label className="block text-slate-300 font-bold uppercase mb-1">Estimated Quantity</label>
+                <input required type="text" placeholder="e.g. 500 units / 5 metric tons" className="w-full bg-[#151B26] text-white p-3 rounded-xl border border-white/10 focus:outline-none focus:border-[#D97706]" />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-bold uppercase mb-1">Target Steel Grade</label>
+                <input required type="text" placeholder="e.g. Stainless Steel 316L / F11 Class 2" className="w-full bg-[#151B26] text-white p-3 rounded-xl border border-white/10 focus:outline-none focus:border-[#D97706]" />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-4 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white font-extrabold text-xs uppercase tracking-widest shadow-lg shadow-[#D97706]/20 border border-[#F59E0B]/30 flex items-center justify-center gap-2"
+              >
+                <Send size={16} /> Dispatch RFQ Inquiry
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* FLOATING ACTION BUTTONS */}
+      <div className="fixed bottom-6 right-6 z-40 flex flex-col gap-3">
         <a
           href={`tel:${contactDetails.phone}`}
-          style={{
-            ...floatingStyles.button,
-            backgroundColor: floatingStyles.call.backgroundColor,
-          }}
-          className="hover:scale-110 transition-transform duration-300"
-          aria-label="Call us"
+          className="w-12 h-12 rounded-full bg-[#D97706] text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform shadow-[#D97706]/40"
+          aria-label="Call Direct"
         >
-          <PhoneCall size={28} />
+          <PhoneCall size={22} />
         </a>
-
-        {/* WhatsApp Button */}
         <a
           href={`https://wa.me/${contactDetails.phone.replace(/[^0-9]/g, "")}`}
           target="_blank"
           rel="noopener noreferrer"
-          style={{
-            ...floatingStyles.button,
-            backgroundColor: floatingStyles.whatsapp.backgroundColor,
-          }}
-          className="hover:scale-110 transition-transform duration-300"
-          aria-label="Chat on WhatsApp"
+          className="w-12 h-12 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-transform shadow-emerald-500/40"
+          aria-label="WhatsApp Us"
         >
-          <MdOutlineWhatsapp size={28} />
+          <MdOutlineWhatsapp size={24} />
         </a>
       </div>
     </div>
