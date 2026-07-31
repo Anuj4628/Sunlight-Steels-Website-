@@ -34,7 +34,7 @@ const ThemeToggle = () => {
   return (
     <button
       onClick={toggleTheme}
-      className="relative p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-white hover:bg-white/10 hover:border-[#D97706]/40 transition-all duration-300 shadow-md group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+      className="relative p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-700 dark:text-slate-200 hover:text-[#D97706] dark:hover:text-white hover:bg-white/10 hover:border-[#D97706]/40 transition-all duration-300 shadow-md group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
       title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
     >
@@ -215,8 +215,8 @@ const Header = () => {
       <div
         className={`w-full transition-all duration-300 ${
           scrolled
-            ? "bg-[#080B10]/95 backdrop-blur-xl border-b border-white/10 shadow-2xl py-3"
-            : "bg-[#0E121A]/85 backdrop-blur-md border-b border-white/5 py-4"
+            ? "bg-[#080B10]/95 backdrop-blur-xl border-b border-white/10 shadow-2xl py-3 header-scrolled"
+            : "bg-[#0E121A]/85 backdrop-blur-md border-b border-white/5 py-4 header-unscrolled"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -251,8 +251,8 @@ const Header = () => {
                         className={({ isActive }) =>
                           `px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wider transition-all duration-300 flex items-center gap-1.5 ${
                             isActive || isDropdownOpen
-                              ? "text-white bg-white/10 border border-[#D97706]/40 shadow-[0_0_15px_rgba(217,119,6,0.25)]"
-                              : "text-slate-300 hover:text-white hover:bg-white/5"
+                              ? "nav-link-active text-[#D97706] bg-[#D97706]/10 border border-[#D97706]/40 shadow-sm"
+                              : "text-slate-700 dark:text-slate-300 hover:text-[#D97706] dark:hover:text-white hover:bg-white/5"
                           }`
                         }
                       >
@@ -273,7 +273,7 @@ const Header = () => {
                             : "opacity-0 invisible -translate-y-2 scale-95 pointer-events-none"
                         }`}
                       >
-                        <div className="bg-[#0E121A] rounded-2xl border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] overflow-hidden flex flex-row">
+                        <div className="bg-[#0E121A] rounded-2xl border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] overflow-hidden flex flex-row industrial-glass">
                           {/* Sidebar Panel */}
                           <div className="w-5/12 bg-gradient-to-br from-[#080B10] to-[#151B26] p-6 border-r border-white/10 flex flex-col justify-between relative">
                             <div className="relative z-10">
@@ -291,7 +291,7 @@ const Header = () => {
                             <Link
                               to="/products"
                               onClick={() => setIsDropdownOpen(false)}
-                              className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-[#D97706]/20 mt-6"
+                              className="btn-primary text-white-force inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-[#D97706]/20 mt-6"
                             >
                               <span>Explore Full Catalog</span>
                               <ArrowRight size={14} />
@@ -337,8 +337,8 @@ const Header = () => {
                     className={({ isActive }) =>
                       `px-4 py-2 rounded-lg text-sm font-semibold uppercase tracking-wider transition-all duration-300 ${
                         isActive
-                          ? "text-white bg-white/10 border border-[#D97706]/40 shadow-[0_0_15px_rgba(217,119,6,0.25)]"
-                          : "text-slate-300 hover:text-white hover:bg-white/5"
+                          ? "nav-link-active text-[#D97706] bg-[#D97706]/10 border border-[#D97706]/40 shadow-sm"
+                          : "text-slate-700 dark:text-slate-300 hover:text-[#D97706] dark:hover:text-white hover:bg-white/5"
                       }`
                     }
                   >
@@ -350,7 +350,7 @@ const Header = () => {
               {/* Get Quote Quick Button */}
               <Link
                 to="/contact"
-                className="ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white text-xs font-extrabold uppercase tracking-widest transition-all duration-300 shadow-lg shadow-[#D97706]/20 border border-[#F59E0B]/30 hover:scale-105"
+                className="btn-primary text-white-force ml-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#D97706] to-[#EA580C] hover:from-[#EA580C] hover:to-[#D97706] text-white text-xs font-extrabold uppercase tracking-widest transition-all duration-300 shadow-lg shadow-[#D97706]/20 border border-[#F59E0B]/30 hover:scale-105"
               >
                 <span>Request Quote</span>
                 <ArrowRight size={14} />
@@ -368,7 +368,7 @@ const Header = () => {
 
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
+                className="flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-slate-700 dark:text-slate-200 hover:text-[#D97706] dark:hover:text-white hover:bg-white/10 transition-colors"
                 aria-label="Toggle Menu"
               >
                 {mobileOpen ? <X size={20} className="text-[#D97706]" /> : <Menu size={20} />}
@@ -377,6 +377,7 @@ const Header = () => {
           </div>
         </div>
       </div>
+
 
       {/* Mobile Overlay Menu */}
       <div

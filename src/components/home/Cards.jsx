@@ -107,14 +107,14 @@ const Cards = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[#F59E0B] text-xs font-extrabold uppercase tracking-widest mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[#D97706] dark:text-[#F59E0B] text-xs font-extrabold uppercase tracking-widest mb-4 shadow-sm">
             <Layers size={14} className="text-[#D97706]" />
             Product Manifest & Metallurgy Classifications
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold uppercase text-white font-heading tracking-tight">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold uppercase text-slate-900 dark:text-white font-heading tracking-tight">
             Certified Industrial <span className="text-[#D97706]">Products</span>
           </h2>
-          <p className="mt-4 text-sm sm:text-base text-slate-400 font-medium leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
             Engineered to international ASTM, ASME, DIN, and ISO standards for mission-critical infrastructure across 50+ countries.
           </p>
         </div>
@@ -147,7 +147,7 @@ const Cards = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-90" />
 
                   {/* Spec Badge */}
-                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#080B10]/85 backdrop-blur-md border border-white/10 text-[10px] font-bold text-[#F59E0B] uppercase tracking-wider">
+                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-white/90 dark:bg-[#080B10]/85 backdrop-blur-md border border-slate-200 dark:border-white/10 text-[10px] font-bold text-[#D97706] dark:text-[#F59E0B] uppercase tracking-wider shadow-sm">
                     {card.tag}
                   </div>
                 </div>
@@ -155,19 +155,19 @@ const Cards = () => {
                 {/* Content */}
                 <div className="p-6 flex flex-col flex-1 justify-between">
                   <div>
-                    <h3 className="text-lg font-black text-white uppercase font-heading group-hover:text-[#F59E0B] transition-colors duration-300">
+                    <h3 className="text-lg font-black text-slate-900 dark:text-white uppercase font-heading group-hover:text-[#D97706] dark:group-hover:text-[#F59E0B] transition-colors duration-300">
                       {card.title}
                     </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed mt-2.5 font-medium line-clamp-3">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-2.5 font-medium line-clamp-3">
                       {card.description}
                     </p>
                   </div>
 
-                  <div className="pt-6 mt-4 border-t border-white/5 flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#D97706] uppercase tracking-wider group-hover:text-[#F59E0B] transition-colors">
+                  <div className="pt-6 mt-4 border-t border-slate-100 dark:border-white/5 flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#D97706] uppercase tracking-wider group-hover:text-[#D97706] dark:group-hover:text-[#F59E0B] transition-colors">
                       View Specifications
                     </span>
-                    <div className="w-7 h-7 rounded-full bg-white/5 group-hover:bg-[#D97706] flex items-center justify-center text-slate-300 group-hover:text-white transition-all duration-300 group-hover:translate-x-1 shadow-md">
+                    <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-white/5 group-hover:bg-[#D97706] flex items-center justify-center text-slate-700 dark:text-slate-300 group-hover:text-white transition-all duration-300 group-hover:translate-x-1 shadow-md">
                       <ChevronRight size={15} />
                     </div>
                   </div>
@@ -182,3 +182,4 @@ const Cards = () => {
 };
 
 export default Cards;
+
